@@ -60,3 +60,15 @@ b=text.index('\n\t\t.environment(certificates)',a)
 tabs=text[a:b]
 text=text[:a]+'\t\thorizonTabs(items: items, libraryCount: libraryCount)'+text[b:]
 root.write_text(text.replace('\tvar body: some View {','\tprivate func horizonTabs(items: [LibraryItem], libraryCount: Int) -> some View {\n'+tabs+'\n\t}\n\n\tvar body: some View {',1))
+# Split the large modifier chain into small independent SwiftUI expressions.
+text=root.read_text()
+a=text.index('\tvar body: some View {')
+b=text.index('\n\t}\n',a)
+parts=[text.index('\t\t'+t,a,b) for t in ['horizonTabs(items: items', '.onChange(of: downloads.downloads)', '.onChange(of: installer.isRunning)', '.task(id: Shown(', '.onOpenURL { url in', '.sheet(isPresented: Binding(', '.modifier(WelcomeCover(']]+[b]
+out=''
+for k,(start,end) in enumerate(zip(parts,parts[1:])):
+    prev='\t\thorizonLayer'+str(k-1)+'(items)\n' if k else '\t\tlet libraryCount = items.filter { $0.needsResign || $0.update != nil }.count\n'
+    decl='\t\tlet updates = items.filter { $0.update != nil }\n' if k==3 else ''
+    out+=f'\tprivate func horizonLayer{k}(_ items: [LibraryItem]) -> some View {{\n'+decl+prev.replace('\t\t','\t\treturn ',1) if k else '\tprivate func horizonLayer0(_ items: [LibraryItem]) -> some View {\n'+prev+'\t\treturn '
+    out+=text[start:end]+'\n\t}\n\n'
+root.write_text(text[:a]+out+'\tvar body: some View { horizonLayer6(items) }'+text[b+4:])
