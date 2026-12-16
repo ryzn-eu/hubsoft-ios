@@ -1,0 +1,93 @@
+name: AuraMusic IPA
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Percorso del progetto .xcodeproj o .xcworkspace
+        required: true
+      scheme:
+        description: Schema Xcode condiviso
+        required: true
+      publish:
+        description: Pubblica IPA non firmata in un repository pubblico
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compila per iPhone
+        env:
+          PROJECT: ${{ inputs.project }}
+          SCHEME: ${{ inputs.scheme }}
+        run: |
+          set -euo pipefail
+          case "$PROJECT" in
+            *.xcworkspace) flag=-workspace ;;
+            *.xcodeproj) flag=-project ;;
+            *) exit 1 ;;
+          esac
+          archive="$RUNNER_TEMP/Aura.xcarchive"
+          xcodebuild "$flag" "$PROJECT" -scheme "$SCHEME" -configuration Release -destination 'generic/platform=iOS' -archivePath "$archive" CODE_SIGNING_ALLOWED=NO archive
+          apps=("$archive"/Products/Applications/*.app)
+          [[ ${#apps[@]} == 1 && -d "${apps[0]}" ]]
+          cd "$RUNNER_TEMP"
+          mkdir Payload
+          ditto "${apps[0]}" "Payload/$(basename "${apps[0]}")"
+          plist="${apps[0]}/Info.plist"
+          plutil -extract CFBundleIdentifier raw "$plist"
+          plutil -extract CFBundleShortVersionString raw "$plist"
+          test -x "${apps[0]}/$(plutil -extract CFBundleExecutable raw "$plist")"
+          zip -qry AuraMusic.ipa Payload
+          unzip -tq AuraMusic.ipa
+          shasum -a 256 AuraMusic.ipa > SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AuraMusic-unsigned
+          path: |
+            ${{ runner.temp }}/AuraMusic.ipa
+            ${{ runner.temp }}/SHA256.txt
+          if-no-files-found: error
+  release:
+    needs: build
+    if: inputs.publish && !github.event.repository.private && github.ref_name == github.event.repository.default_branch
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: AuraMusic-unsigned
+          path: dist-ipa
+      - name: Pubblica e verifica
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd dist-ipa
+          sha256sum -c SHA256.txt
+          tag="ios-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          notes="Build $GITHUB_SHA. IPA non firmata, richiede firma e installazione tramite motore iOS."
+          if (( $(stat -c%s AuraMusic.ipa) <= 104857600 )); then
+            git config user.name github-actions
+            git config user.email github-actions@users.noreply.github.com
+            blob=$(git hash-object -w AuraMusic.ipa)
+            tree=$(printf '100644 blob %s\tAuraMusic.ipa\n' "$blob" | git mktree)
+            rev=$(git commit-tree "$tree" -m "$tag da $GITHUB_SHA")
+            git push origin "$rev:refs/tags/$tag"
+            url="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$rev/AuraMusic.ipa"
+            curl -fsSL --retry 5 --retry-all-errors "$url" -o check.bin
+            cmp check.bin AuraMusic.ipa
+            notes="$notes URL iOS HubSoft $url"
+          else
+            git push origin "$GITHUB_SHA:refs/tags/$tag"
+            notes="$notes Oltre 100 MiB, disponibile solo come asset Release. HubSoft Raw incompatibile."
+          fi
+          gh release create "$tag" AuraMusic.ipa SHA256.txt --verify-tag --title "AuraMusic $tag" --notes "$notes" --latest=false
+          echo "$notes" >> "$GITHUB_STEP_SUMMARY"
