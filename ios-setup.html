@@ -1,169 +1,24 @@
-<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#071322"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="assets/horizon-180.png"><title>HubSoft · Configurazione iOS</title><style>body{background:#060e1a;color:#f4f7ff;margin:0;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;line-height:1.55}main{max-width:640px;margin:auto;padding:calc(24px + env(safe-area-inset-top)) 20px 32px}img{width:180px}section{border:1px solid #1a304c;border-radius:20px;padding:20px;margin-top:16px;background:#0b192c}a{color:#8fbcff}h1{font-size:28px;line-height:1.2}h2{font-size:18px}li{margin:8px 0}.btn{display:block;text-align:center;padding:12px;background:#0874ff;color:white;border-radius:13px;font-weight:650;text-decoration:none;margin-top:15px}h1{font-size:32px;line-height:1.12;letter-spacing:-1px}h2{margin:6px 0 12px}p,li{color:#c1cee5}small{color:#83bcff;font-weight:700;letter-spacing:1.3px}.btn{background:#0960cf}summary{cursor:pointer;font-weight:600}a{overflow-wrap:anywhere}button{width:100%;border:1px solid #335379;border-radius:13px;background:#132442;color:white;font:inherit;padding:10px;margin-top:12px}a:focus-visible,button:focus-visible{outline:3px solid white}</style><style>
-html[data-hs] body{padding:0!important;margin:0!important;overflow:auto!important;background:radial-gradient(ellipse at 50% 0,#12315c,transparent 58%),#060e1a;color:#f5f9ff;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-#hsGate{display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:calc(24px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box}
-#hsGate article{width:min(100%,420px);min-width:0}
-#hsGate img{width:82px;height:82px;border-radius:20px;box-shadow:0 12px 42px #00132c}
-#hsGate small{display:block;color:#8abfff;letter-spacing:2px;font:bold 12px/1.5 -apple-system,sans-serif;margin:26px 0 8px}
-#hsGate h1{font-size:clamp(28px,8vw,40px);line-height:1.1;letter-spacing:-.04em;margin:0}
-#hsGate p,#hsGate li{color:#c2d2e7;font-size:16px;margin:14px 0}
-#hsGate button{font:600 17px/1.4 -apple-system,sans-serif;width:100%;border:0;border-radius:16px;padding:15px;background:#0664d9;color:white;margin:10px 0;cursor:pointer}
-#hsGate ol{border:1px solid #264160;background:#0b192c;border-radius:18px;padding:4px 18px 4px 40px}
-#hsGate li::marker{color:#87c0ff;font-weight:700}
-#hsGate [hidden]{display:none!important}
-#hsGate b{color:#fff}
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connessione di Horizon Engine</title>
+<script>if (location.hash !== '#tunnel') location.replace('./');</script>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;background:#071322;color:#f5f8ff;max-width:38rem;margin:3rem auto;padding:0 1.25rem}
+a{color:#9bc8ff}
 </style>
-<script>
-(()=>{
-const ios=/iPhone|iPod/.test(navigator.userAgent)&&!/Android|Windows/.test(navigator.userAgent);
-const installed=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-const standalone=installed();
-const guideLink=()=>['#start','#bootstrap','#tunnel','#install','#test'].includes(location.hash);
-const allowed=ios&&(standalone||guideLink());
-if(ios){
- const link=document.createElement('link');link.rel='manifest';link.href='./manifest.webmanifest';document.head.append(link);
-}
-if(!allowed)document.documentElement.dataset.hs=ios?'browser':'blocked';
-let invitation;
-window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();if(ios&&!allowed)invitation=event});
-window.addEventListener('pageshow',()=>{if(ios&&standalone!==installed())location.reload()});
-window.addEventListener('hashchange',()=>{if(ios&&!allowed&&guideLink())location.reload()});
-document.addEventListener('DOMContentLoaded',()=>{
- const gate=document.querySelector('#hsGate');
- if(allowed)return;
- document.body.className='';
- if(!ios)return;
- gate.querySelector('h1').textContent='Installa HubSoft';
- gate.querySelector('p').textContent='Per entrare nello store aggiungi HubSoft alla schermata Home e aprilo dalla sua icona.';
- const button=gate.querySelector('button'),guide=gate.querySelector('ol');
- button.hidden=false;
- button.onclick=async()=>{
-  if(invitation){
-   const prompt=invitation;invitation=null;
-   try{await prompt.prompt();if((await prompt.userChoice).outcome==='accepted'){button.hidden=true;return}}catch{}
-  }
-  guide.hidden=false;button.hidden=true;guide.focus();
- };
- gate.querySelector('footer').hidden=false;
-});
-})();
-</script>
-<style>#wizard [hidden]{display:none!important}#wizard article{scroll-margin-top:24px}#wizard button{margin-bottom:10px}</style></head><body><div id="hsGate"><article><img src="./assets/horizon-180.png" alt=""><small>HORIZON · HUBSOFT</small>
-<h1>HubSoft per iPhone</h1><p>Questa versione dello store è riservata a iOS. Apri il sito sul tuo iPhone con Safari.</p>
-<button type="button" aria-controls="hsSteps" hidden>Installa</button>
-<ol id="hsSteps" tabindex="-1" hidden><li>In <b>Safari</b> apri il menu e tocca <b>Condividi</b>.</li><li>Scegli <b>Aggiungi alla schermata Home</b>. Se manca, cerca in <b>Modifica azioni</b>.</li><li>Se disponibile, attiva <b>Apri come app web</b>. Tocca <b>Aggiungi</b>.</li><li>Torna alla Home e apri <b>HubSoft</b>.</li></ol>
-<footer hidden><p>Già installato? Apri l’icona HubSoft dalla Home. Questa scheda rimarrà bloccata.</p></footer>
-<noscript>Attiva JavaScript per continuare.</noscript></article></div><template id="hsContent">
-<main><img src="assets/horizon-logo.png" alt="Horizon"><h1>Configura HubSoft<br>su iPhone</h1>
-<section id="start" aria-labelledby="install-step-title">
-<div id="guided-install">
-<h2 id="install-step-title" aria-live="polite">Installa Aura Music</h2>
-<p id="install-step-help"></p>
-<a class="btn" id="install-step-action" href="https://apps.apple.com/it/app/id6744321968">Apri App Store</a>
-<button type="button" id="install-step-continue" hidden>Ho completato questo passaggio</button>
-<button type="button" id="install-step-back" hidden>Indietro</button>
-<p>Usa il Wi-Fi. Se iOS richiede Modalità sviluppatore o riavvia l’iPhone, riapri HubSoft per riprendere da qui.</p>
-</div>
-<details><summary>Rinnovo e gestori già configurati</summary>
-<p>Per un’installazione completata con il sideloader qui sopra, connetti il profilo Loopback e avvia il rinnovo.</p>
-<a class="btn" id="renew-aura" href="#test">Rinnova Aura Music</a>
-<details><summary>Programma i rinnovi</summary>
-<p>Al termine della prima installazione, aggiungi il comando pubblicato da siboot X. In Comandi Rapidi crea un’automazione giornaliera per quel comando e scegli «Esegui immediatamente». Verifica il primo rinnovo e la nuova scadenza. iOS può richiedere lo sblocco.</p>
-<a href="https://www.icloud.com/shortcuts/0c3c4e84df0f4854b6ad93a4dfe4f29d">Aggiungi il comando di rinnovo</a>
-<p>Se sull’iPhone c’è già un’altra installazione di siboot X, usa «Rinnova Aura Music» qui sopra.</p>
-</details>
-<p><a href="#install">Usa un gestore già configurato</a> · <a href="#test">Verifica installazione e rinnovo</a></p>
-</details>
-</section>
-<section><details id="bootstrap"><summary>Configurazione manuale e HubSoft Engine</summary>
-<p>Servono due app gratuite, Wi-Fi e un account Apple personale. Dopo ogni download torna a Horizon dalla Home. I passaggi sono sperimentali su iOS 27.1.</p>
-<div id="wizard">
-<article><h3>1 · Installa le due app</h3>
-<a class="btn" href="https://apps.apple.com/it/app/id1473805438">Installa a-Shell</a>
-<a class="btn" href="https://apps.apple.com/it/app/id6744321968">Installa Clash Mi</a>
-<p>Conferma «Ottieni» per ciascuna app. Usa a-Shell completa per il comando di rinnovo.</p></article>
-<article hidden><h3>2 · Configura la connessione</h3>
-<p>Su Wi-Fi, apri la guida e scegli «Add to Clash Mi». Controlla il profilo Loopback.yaml prima di autorizzare la VPN. Selezionalo e attiva la connessione. Evita altre VPN durante la firma.</p>
-<a class="btn" href="https://iamgasgass.github.io/iLoaderX/loopback.html#clashmi">Apri la guida Loopback</a></article>
-<article hidden><h3>3 · Avvia siboot X</h3>
-<p>In Impostazioni → Privacy e sicurezza attiva Modalità sviluppatore. Se manca, riprova durante l’associazione. Dopo il riavvio torna qui.</p>
-<a class="btn" href="https://github.com/iamgasgass/sibootX/tree/main/ashell#running-it">Apri le istruzioni di siboot X</a>
-<p>Il comando nella sezione «Running it» scarica ed esegue software di terzi. Controlla il progetto prima di usarlo in a-Shell. Consenti la rete locale. Per riaprire lo strumento digita <b>sibootx</b>.</p></article>
-<article hidden><h3>4 · Firma sul telefono</h3>
-<p>Scarica l’IPA e selezionala da File nella scheda Install di siboot X. Per il rinnovo del passo 5 installa Aura Music direttamente con siboot X. Se vuoi anche il pannello nativo, ripeti per Engine usando il download sotto la guida.</p>
-<a class="btn" href="https://github.com/ryzn-eu/hubsoft-ios/releases/download/auramusic-8.2.6-68/AuraMusic.ipa">Scarica Aura Music</a>
-<p>Tocca Install → Start pairing. In Impostazioni → Privacy e sicurezza → Modalità sviluppatore scegli «Pair with siboot X» e conferma il codice. Torna in a-Shell e tienila aperta. La firma richiede accesso Apple tramite lo strumento di terzi. Procedi solo se ti fidi. Non inviare password o codici a Horizon.</p>
-<p>Autorizza il tuo profilo in Impostazioni → Generali → VPN e gestione dispositivo. Apri Aura Music dalla Home prima di passare al rinnovo.</p></article>
-<article hidden><h3>5 · Programma il rinnovo</h3>
-<p>Vale per le app installate da siboot X. Controlla le azioni prima di aggiungere il comando del progetto. Avvia Clash Mi, esegue il rinnovo in a-Shell e spegne la VPN. Provalo una volta e verifica la nuova scadenza in My Apps.</p>
-<a class="btn" href="https://www.icloud.com/shortcuts/0c3c4e84df0f4854b6ad93a4dfe4f29d">Apri sibootx refresh</a>
-<p>In Comandi Rapidi → Automazione → + scegli Ora del giorno, ogni giorno quando sei su Wi-Fi, e «Esegui immediatamente». Seleziona sibootx refresh. iOS può richiedere lo sblocco o interrompere l’azione. Controlla la data prima dei 7 giorni. Se serve esegui il comando manualmente.</p></article>
-<button id="prev" hidden>Indietro</button> <button id="next">Ho entrambe le app →</button>
-</div>
-<h3>Download del motore opzionale</h3>
-<button type="button" id="copyEngine" aria-live="polite">Copia link dell’IPA</button>
-<a class="btn" id="engineIPA" href="https://github.com/ryzn-eu/hubsoft-ios/releases/download/engine-0.1.0-b3/HubSoftEngine.ipa">Scarica HubSoft Engine</a>
-<p><a href="https://github.com/ryzn-eu/hubsoft-ios/releases/tag/engine-0.1.0-b3">Verifica sorgenti e impronta SHA-256</a></p>
-<p>Conferma la firma e l’installazione. Apri HubSoft Engine dalla Home e verifica «Associazione e connessione», «Account Apple e certificati» e «Diagnostica». Usa lo stesso account della prima firma.</p>
-<p>Con iOS precedenti al 27 usa un gestore già configurato o l’associazione con un computer.</p>
-</details>
-</section>
-<section id="tunnel"><small>CONNESSIONE LOCALE</small><h2>Prima di firmare</h2>
-<p>Collegati al Wi-Fi. Se già disponibile, usa LocalDevVPN. In alternativa il motore riconosce un tunnel locale compatibile già attivo. Con <a href="https://apps.apple.com/it/app/id6744321968">Clash Mi</a> la modalità Loopback è sperimentale e richiede attivazione manuale. <a href="https://github.com/iamgasgass/iLoaderX#in-clash-mi" target="_blank" rel="noopener noreferrer">Consulta i requisiti Loopback</a>. Controlla le autorizzazioni di rete e il contenuto di ogni configurazione prima di accettarla.</p>
-<p>Alcune schermate riportano ancora i nomi Atelier e LocalDevVPN. Verifica la connessione e l’associazione nel motore. Non inserire password Apple, codici o file di pairing in HubSoft Web.</p>
-<details><summary>Uso già SideStore</summary><p>Apri SideStore e verifica il rinnovo in My Apps. La <a href="https://docs.sidestore.io/docs/installation/install">configurazione standard</a> richiede un computer.</p></details></section>
-<section id="install"><small>02 / INSTALLAZIONE</small><h2>Aura Music</h2>
-<p>8.2.6 · Build 68 · 244,9 MB<br>IPA nativa da firmare · iOS 16 o successivo</p>
-<a class="btn" href="hubsoftengine://aura">Apri Aura Music nel motore</a><p>Verifica la scheda nella fonte Horizon e conferma l’installazione. Se usi un altro gestore, scegli qui sotto.</p><p>Con Atelier puoi aggiungere la fonte Horizon HubSoft e ricevere le versioni che pubblicheremo nella fonte. Controlla il nome dell’app prima di confermare.</p>
-<a class="btn" href="atelier://install?url=https%3A%2F%2Fgithub.com%2Fryzn-eu%2Fhubsoft-ios%2Freleases%2Fdownload%2Fauramusic-8.2.6-68%2FAuraMusic.ipa&amp;source=https%3A%2F%2Fryzn-eu.github.io%2Fhubsoft-ios%2Fsource.json">Installa con Atelier</a>
-<a class="btn" style="background:#223958" href="sidestore://install?url=https%3A%2F%2Fgithub.com%2Fryzn-eu%2Fhubsoft-ios%2Freleases%2Fdownload%2Fauramusic-8.2.6-68%2FAuraMusic.ipa">Apri SideStore</a>
-<p><a href="https://github.com/ryzn-eu/hubsoft-ios/releases/download/auramusic-8.2.6-68/AuraMusic.ipa">Scarica IPA</a> · <a href="https://github.com/ryzn-eu/hubsoft-ios/releases/tag/auramusic-8.2.6-68">Verifica release</a></p>
-<details><summary>Aggiungi la fonte manualmente</summary><p>Incolla questo indirizzo tra le fonti del gestore compatibile.</p><a id="feed" href="https://ryzn-eu.github.io/hubsoft-ios/source.json">https://ryzn-eu.github.io/hubsoft-ios/source.json</a><button type="button" aria-live="polite" id="copy">Copia indirizzo</button></details></section>
-<section><small>03 / RINNOVO</small><h2>Controlla la prossima scadenza</h2>
-<p>Con la firma personale gratuita il profilo dura normalmente 7 giorni. Consenti aggiornamenti in background e notifiche al gestore. Mantieni disponibile la connessione locale richiesta.</p>
-<p>HubSoft Engine tenta il rinnovo del proprio profilo gratuito da quattro giorni prima della scadenza e delle app da due giorni prima. iOS può rinviare il tentativo. Controlla le date in Horizon. HubSoft non può leggere la scadenza dal browser.</p>
-<a class="btn" href="hubsoftengine://dashboard">Controlla i profili</a><details><summary>La scadenza non è cambiata?</summary><p>Sblocca l’iPhone, verifica la connessione e apri il gestore. Usa Libreria e rinnovo manuale nel motore, Renew Now in Atelier o My Apps → Refresh All in SideStore. Conferma eventuali richieste e verifica la nuova data. Se il gestore è già scaduto, può servire ripetere la configurazione.</p></details></section>
-<section id="test"><h2>Collaudo su iPhone 12 con iOS 27.1</h2>
-<p>Verifica questi passaggi sull’iPhone per confermare che il flusso funzioni con il tuo profilo.</p>
+</head>
+<body>
+<main id="tunnel">
+<h1>Connessione di Horizon Engine</h1>
 <ol>
-<li>Apri Aura Music dalla Home. Riproduci un file locale e blocca lo schermo. Controlla che l’audio continui e che i comandi funzionino.</li>
-<li>Apri il gestore che ha installato Aura Music e prendi nota della scadenza. Rinnova il profilo e verifica che la nuova data sia più avanti. Se il profilo è appena stato emesso, ripeti il controllo quando è in scadenza.</li>
-<li>Per provare un rinnovo programmato, lascia eseguire un tentativo con l’iPhone bloccato. Ricontrolla la data nel gestore e riapri Aura Music. La notifica di Comandi Rapidi conferma l’avvio dell’automazione. La data del profilo conferma il rinnovo.</li>
+<li>Collegati al Wi-Fi e attiva un tunnel locale compatibile. Puoi usare LocalDevVPN se è già installato oppure il profilo Loopback di Clash Mi. <a href="https://iamgasgass.github.io/iLoaderX/loopback.html#clashmi">Guida Loopback</a></li>
+<li>In Engine apri «Associazione e connessione» e conferma l’associazione nelle Impostazioni di iOS quando richiesta.</li>
+<li>In «Account Apple e certificati» configura la firma. Torna al pannello Horizon e tocca «Verifica connessione».</li>
 </ol>
-<p>Se hai installato anche HubSoft Engine, verifica la data del suo profilo e quella di Aura Music.</p>
-</section>
-<a class="btn" href="./#home">Torna allo store</a></main>
-</template><script>
-if(!document.documentElement.hasAttribute('data-hs')){
- document.querySelector('#hsGate').remove();
- const t=document.querySelector('#hsContent');t.replaceWith(t.content);
-}
-</script><script>
-if(!document.documentElement.hasAttribute('data-hs')){
-const steps=Array.from(document.querySelectorAll('#wizard article')),prev=document.querySelector('#prev'),next=document.querySelector('#next');
-const bootstrap=document.getElementById('bootstrap');
-function openBootstrap(){
- if(location.hash!=='#bootstrap')return;
- bootstrap.open=true;
- bootstrap.scrollIntoView({block:'start'});
-}
-window.addEventListener('hashchange',openBootstrap);
-openBootstrap();
-let current=0;
-try{current=Number(localStorage.getItem('hs.setup.v1'))}catch{}
-function showStep(i){
- current=Number.isInteger(i)&&i>=0&&i<steps.length?i:0;
- steps.forEach((el,j)=>el.hidden=j!==current);
- prev.hidden=current===0;
- next.textContent=['Ho entrambe le app →','VPN attiva →','Ho aperto siboot X →','Configura rinnovo →','Ricomincia'][current];
-}
-function moveStep(delta){
- showStep(current+delta);
- try{localStorage.setItem('hs.setup.v1',String(current))}catch{}
- steps[current].scrollIntoView({block:'start'});
-}
-showStep(current);
-prev.onclick=()=>moveStep(-1);
-next.onclick=()=>moveStep(1);
-document.getElementById('copyEngine').onclick=async function(){try{await navigator.clipboard.writeText(document.getElementById('engineIPA').href);this.textContent='Link copiato · Incollalo nel gestore'}catch{this.textContent='Tieni premuto Scarica e scegli Copia link'}};document.getElementById('copy').onclick=async function(){try{await navigator.clipboard.writeText(document.getElementById('feed').href);this.textContent='Indirizzo copiato'}catch{this.textContent='Tieni premuto il link per copiarlo'}}
-}
-</script><script src="./assets/hubsoft-install.js" defer></script></body></html>
+<a href="hubsoftengine://dashboard">Torna a Horizon Engine</a>
+</main>
+</body>
+</html>
