@@ -52,3 +52,11 @@ edit(p,'LocalDevVPN is connected. It switches back to Atelier by itself when an 
 edit(p,'LocalDevVPN connected','Tunnel locale attivo')
 edit('project.yml', 'Atelier pairs with this', 'HubSoft Engine pairs with this')
 edit('project.yml', 'Atelier uses the camera', 'HubSoft Engine uses the camera')
+# Keep the tab tree separate from the lifecycle modifiers for Swift type checking.
+root = Path(p).parent.parent / 'RootView.swift'
+text = root.read_text()
+a=text.index('\t\tTabView(selection: $tab)')
+b=text.index('\n\t\t.environment(certificates)',a)
+tabs=text[a:b]
+text=text[:a]+'\t\thorizonTabs(items: items, libraryCount: libraryCount)'+text[b:]
+root.write_text(text.replace('\tvar body: some View {','\tprivate func horizonTabs(items: [LibraryItem], libraryCount: Int) -> some View {\n'+tabs+'\n\t}\n\n\tvar body: some View {',1))
