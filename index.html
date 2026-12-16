@@ -16,17 +16,25 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.1;margin:.75rem 0}
 a{display:block;background:#1670df;color:#fff;text-decoration:none;padding:.85rem 1rem;border-radius:.9rem;font-weight:700}
 a:focus-visible{outline:3px solid #fff;outline-offset:4px}
 p{color:#c6d6ee}
+[hidden]{display:none!important}
+#install-step-back{background:none;color:#b9daff;font-weight:400;padding:.6rem}
 </style>
 </head>
 <body>
 <main>
 <img src="./assets/horizon-180.png" alt="">
 <h1>Horizon Engine</h1>
-<a href="https://github.com/ryzn-eu/hubsoft-ios/releases/download/engine-0.1.0-b3/HubSoftEngine.ipa">Installa Horizon Engine</a>
-<p>Scarica l’IPA e aprila in un gestore di firma già configurato, come SideStore. Una volta installato, apri Engine dalla Home e scegli «Apri Aura Music nel catalogo».</p>
+<div id="guided-install">
+<h2 id="install-step-title" aria-live="polite"></h2>
+<p id="install-step-help"></p>
+<a id="install-step-action" href="https://apps.apple.com/it/app/id6744321968">Installa Horizon Engine</a>
+<a id="install-step-back" href="#precedente" hidden>Passaggio precedente</a>
+</div>
+<p>Usa il Wi-Fi. Dopo l’installazione, apri Engine dalla Home e scegli «Apri Aura Music nel catalogo».</p>
 </main>
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 </script>
+<script src="./assets/hubsoft-engine-install.js" defer></script>
 </body>
 </html>
