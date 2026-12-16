@@ -217,7 +217,7 @@ function horizonOpenLocal(a){
   if(os()!=='iOS')throw Error('Apri dallo stesso iPhone.');
   const link=sideStoreLink(a),ipa=horizonIPA(a);
   if(ipa.url==='https://github.com/ryzn-eu/hubsoft-ios/releases/download/auramusic-8.2.6-68/AuraMusic.ipa'){
-    location.assign('./ios-setup.html#start');
+    location.assign('hubsoftengine://aura');
     return;
   }
   const atelier='atelier://install?url='+encodeURIComponent(ipa.url);
