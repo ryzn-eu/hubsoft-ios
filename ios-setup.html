@@ -16,14 +16,17 @@ html[data-hs] body{padding:0!important;margin:0!important;overflow:auto!importan
 (()=>{
 const ios=/iPhone|iPod/.test(navigator.userAgent)&&!/Android|Windows/.test(navigator.userAgent);
 const installed=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-const allowed=ios&&installed();
+const standalone=installed();
+const guideLink=()=>['#start','#bootstrap','#tunnel','#install','#test'].includes(location.hash);
+const allowed=ios&&(standalone||guideLink());
 if(ios){
  const link=document.createElement('link');link.rel='manifest';link.href='./manifest.webmanifest';document.head.append(link);
 }
 if(!allowed)document.documentElement.dataset.hs=ios?'browser':'blocked';
 let invitation;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();if(ios&&!allowed)invitation=event});
-window.addEventListener('pageshow',()=>{if(ios&&allowed!==installed())location.reload()});
+window.addEventListener('pageshow',()=>{if(ios&&standalone!==installed())location.reload()});
+window.addEventListener('hashchange',()=>{if(ios&&!allowed&&guideLink())location.reload()});
 document.addEventListener('DOMContentLoaded',()=>{
  const gate=document.querySelector('#hsGate');
  if(allowed)return;
@@ -51,11 +54,27 @@ document.addEventListener('DOMContentLoaded',()=>{
 <footer hidden><p>Già installato? Apri l’icona HubSoft dalla Home. Questa scheda rimarrà bloccata.</p></footer>
 <noscript>Attiva JavaScript per continuare.</noscript></article></div><template id="hsContent">
 <main><img src="assets/horizon-logo.png" alt="Horizon"><h1>Configura HubSoft<br>su iPhone</h1>
-<p>HubSoft Engine è il gestore nativo di Horizon, basato su Atelier. Serve per firmare le app sull’iPhone e controllare i rinnovi.</p>
-<section><small>01 / MOTORE NATIVO · TEST</small><h2>HubSoft Engine</h2>
-<p>iOS 17 o successivo · IPA non firmata<br>Associazione senza computer sperimentale su iOS 27.</p>
-<a class="btn" href="hubsoftengine://dashboard">Apri il pannello Horizon</a>
-<details open id="bootstrap"><summary style="margin-top:18px">iOS 27 · Prima installazione senza PC</summary>
+<section id="start" aria-labelledby="install-step-title">
+<div id="guided-install">
+<h2 id="install-step-title" aria-live="polite">Installa Aura Music</h2>
+<p id="install-step-help"></p>
+<a class="btn" id="install-step-action" href="https://apps.apple.com/it/app/id6744321968">Apri App Store</a>
+<button type="button" id="install-step-continue" hidden>Ho completato questo passaggio</button>
+<button type="button" id="install-step-back" hidden>Indietro</button>
+<p>Usa il Wi-Fi. Se iOS richiede Modalità sviluppatore o riavvia l’iPhone, riapri HubSoft per riprendere da qui.</p>
+</div>
+<details><summary>Rinnovo e gestori già configurati</summary>
+<p>Per un’installazione completata con il sideloader qui sopra, connetti il profilo Loopback e avvia il rinnovo.</p>
+<a class="btn" id="renew-aura" href="#test">Rinnova Aura Music</a>
+<details><summary>Programma i rinnovi</summary>
+<p>Al termine della prima installazione, aggiungi il comando pubblicato da siboot X. In Comandi Rapidi crea un’automazione giornaliera per quel comando e scegli «Esegui immediatamente». Verifica il primo rinnovo e la nuova scadenza. iOS può richiedere lo sblocco.</p>
+<a href="https://www.icloud.com/shortcuts/0c3c4e84df0f4854b6ad93a4dfe4f29d">Aggiungi il comando di rinnovo</a>
+<p>Se sull’iPhone c’è già un’altra installazione di siboot X, usa «Rinnova Aura Music» qui sopra.</p>
+</details>
+<p><a href="#install">Usa un gestore già configurato</a> · <a href="#test">Verifica installazione e rinnovo</a></p>
+</details>
+</section>
+<section><details id="bootstrap"><summary>Configurazione manuale e HubSoft Engine</summary>
 <p>Servono due app gratuite, Wi-Fi e un account Apple personale. Dopo ogni download torna a Horizon dalla Home. I passaggi sono sperimentali su iOS 27.1.</p>
 <div id="wizard">
 <article><h3>1 · Installa le due app</h3>
@@ -73,7 +92,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <p>Scarica l’IPA e selezionala da File nella scheda Install di siboot X. Per il rinnovo del passo 5 installa Aura Music direttamente con siboot X. Se vuoi anche il pannello nativo, ripeti per Engine usando il download sotto la guida.</p>
 <a class="btn" href="https://github.com/ryzn-eu/hubsoft-ios/releases/download/auramusic-8.2.6-68/AuraMusic.ipa">Scarica Aura Music</a>
 <p>Tocca Install → Start pairing. In Impostazioni → Privacy e sicurezza → Modalità sviluppatore scegli «Pair with siboot X» e conferma il codice. Torna in a-Shell e tienila aperta. La firma richiede accesso Apple tramite lo strumento di terzi. Procedi solo se ti fidi. Non inviare password o codici a Horizon.</p>
-<p>Autorizza il tuo profilo in Impostazioni → Generali → VPN e gestione dispositivo. Verifica che l’app si apra.</p></article>
+<p>Autorizza il tuo profilo in Impostazioni → Generali → VPN e gestione dispositivo. Apri Aura Music dalla Home prima di passare al rinnovo.</p></article>
 <article hidden><h3>5 · Programma il rinnovo</h3>
 <p>Vale per le app installate da siboot X. Controlla le azioni prima di aggiungere il comando del progetto. Avvia Clash Mi, esegue il rinnovo in a-Shell e spegne la VPN. Provalo una volta e verifica la nuova scadenza in My Apps.</p>
 <a class="btn" href="https://www.icloud.com/shortcuts/0c3c4e84df0f4854b6ad93a4dfe4f29d">Apri sibootx refresh</a>
@@ -103,6 +122,15 @@ document.addEventListener('DOMContentLoaded',()=>{
 <p>Con la firma personale gratuita il profilo dura normalmente 7 giorni. Consenti aggiornamenti in background e notifiche al gestore. Mantieni disponibile la connessione locale richiesta.</p>
 <p>HubSoft Engine tenta il rinnovo del proprio profilo gratuito da quattro giorni prima della scadenza e delle app da due giorni prima. iOS può rinviare il tentativo. Controlla le date in Horizon. HubSoft non può leggere la scadenza dal browser.</p>
 <a class="btn" href="hubsoftengine://dashboard">Controlla i profili</a><details><summary>La scadenza non è cambiata?</summary><p>Sblocca l’iPhone, verifica la connessione e apri il gestore. Usa Libreria e rinnovo manuale nel motore, Renew Now in Atelier o My Apps → Refresh All in SideStore. Conferma eventuali richieste e verifica la nuova data. Se il gestore è già scaduto, può servire ripetere la configurazione.</p></details></section>
+<section id="test"><h2>Collaudo su iPhone 12 con iOS 27.1</h2>
+<p>Verifica questi passaggi sull’iPhone per confermare che il flusso funzioni con il tuo profilo.</p>
+<ol>
+<li>Apri Aura Music dalla Home. Riproduci un file locale e blocca lo schermo. Controlla che l’audio continui e che i comandi funzionino.</li>
+<li>Apri il gestore che ha installato Aura Music e prendi nota della scadenza. Rinnova il profilo e verifica che la nuova data sia più avanti. Se il profilo è appena stato emesso, ripeti il controllo quando è in scadenza.</li>
+<li>Per provare un rinnovo programmato, lascia eseguire un tentativo con l’iPhone bloccato. Ricontrolla la data nel gestore e riapri Aura Music. La notifica di Comandi Rapidi conferma l’avvio dell’automazione. La data del profilo conferma il rinnovo.</li>
+</ol>
+<p>Se hai installato anche HubSoft Engine, verifica la data del suo profilo e quella di Aura Music.</p>
+</section>
 <a class="btn" href="./#home">Torna allo store</a></main>
 </template><script>
 if(!document.documentElement.hasAttribute('data-hs')){
@@ -112,6 +140,14 @@ if(!document.documentElement.hasAttribute('data-hs')){
 </script><script>
 if(!document.documentElement.hasAttribute('data-hs')){
 const steps=Array.from(document.querySelectorAll('#wizard article')),prev=document.querySelector('#prev'),next=document.querySelector('#next');
+const bootstrap=document.getElementById('bootstrap');
+function openBootstrap(){
+ if(location.hash!=='#bootstrap')return;
+ bootstrap.open=true;
+ bootstrap.scrollIntoView({block:'start'});
+}
+window.addEventListener('hashchange',openBootstrap);
+openBootstrap();
 let current=0;
 try{current=Number(localStorage.getItem('hs.setup.v1'))}catch{}
 function showStep(i){
@@ -130,4 +166,4 @@ prev.onclick=()=>moveStep(-1);
 next.onclick=()=>moveStep(1);
 document.getElementById('copyEngine').onclick=async function(){try{await navigator.clipboard.writeText(document.getElementById('engineIPA').href);this.textContent='Link copiato · Incollalo nel gestore'}catch{this.textContent='Tieni premuto Scarica e scegli Copia link'}};document.getElementById('copy').onclick=async function(){try{await navigator.clipboard.writeText(document.getElementById('feed').href);this.textContent='Indirizzo copiato'}catch{this.textContent='Tieni premuto il link per copiarlo'}}
 }
-</script></body></html>
+</script><script src="./assets/hubsoft-install.js" defer></script></body></html>

@@ -73,7 +73,8 @@ jobs:
           cd dist-ipa
           sha256sum -c SHA256.txt
           tag="ios-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          notes="Build $GITHUB_SHA. IPA non firmata, richiede firma e installazione tramite motore iOS."
+          release_url="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/AuraMusic.ipa"
+          notes="Build $GITHUB_SHA. IPA non firmata, richiede firma e installazione tramite un gestore iOS. URL GitHub Releases per HubSoft: $release_url"
           if (( $(stat -c%s AuraMusic.ipa) <= 104857600 )); then
             git config user.name github-actions
             git config user.email github-actions@users.noreply.github.com
@@ -84,10 +85,12 @@ jobs:
             url="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$rev/AuraMusic.ipa"
             curl -fsSL --retry 5 --retry-all-errors "$url" -o check.bin
             cmp check.bin AuraMusic.ipa
-            notes="$notes URL iOS HubSoft $url"
+            notes="$notes URL aggiuntivo GitHub Raw: $url"
           else
             git push origin "$GITHUB_SHA:refs/tags/$tag"
-            notes="$notes Oltre 100 MiB, disponibile solo come asset Release. HubSoft Raw incompatibile."
           fi
           gh release create "$tag" AuraMusic.ipa SHA256.txt --verify-tag --title "AuraMusic $tag" --notes "$notes" --latest=false
+          check="$(mktemp -d)"
+          gh release download "$tag" --pattern 'AuraMusic.ipa' --dir "$check"
+          cmp AuraMusic.ipa "$check/AuraMusic.ipa"
           echo "$notes" >> "$GITHUB_STEP_SUMMARY"
