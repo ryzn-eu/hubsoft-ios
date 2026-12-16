@@ -1,0 +1,26 @@
+name: HubSoft iOS bridge
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/bridge.yml']
+permissions:
+  contents: read
+jobs:
+  bridge:
+    runs-on: macos-26
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: atelierstore/Atelier
+          ref: b619f839b4212d5a62f800450209f3ddd35b96a6
+          persist-credentials: false
+      - run: |
+          rustup target add aarch64-apple-ios
+          Packages/IDeviceBridge/build-rust.sh
+          find Packages -name IDevice.xcframework -type d | head -1 > path.txt
+          tar -czf bridge.tgz "$(cat path.txt)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bridge
+          path: bridge.tgz
