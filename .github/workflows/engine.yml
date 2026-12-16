@@ -1,0 +1,70 @@
+name: HubSoft Engine
+on:
+  workflow_dispatch:
+  push:
+    paths: ['native/**', '.github/workflows/engine.yml']
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 55
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: atelierstore/Atelier
+          ref: b619f839b4212d5a62f800450209f3ddd35b96a6
+          path: engine
+          persist-credentials: false
+      - name: Prepare GPL source and Horizon assets
+        run: |
+          xcodebuild -version
+          cd engine
+          python3 ../native/prepare.py
+          for f in Atelier/Assets.xcassets/AppIcon.appiconset/*.png; do
+            sips -z 1024 1024 ../assets/horizon-512.png --out "$f" >/dev/null
+          done
+          git add -f Atelier/Assets.xcassets/AppIcon.appiconset/*.png
+          git add Atelier/Sources project.yml Packages/AtelierKit
+          git write-tree | xargs -I{} git archive --prefix=HubSoftEngine/ -o ../HubSoftEngine-source.zip {}
+          cd ..
+          zip -qr HubSoftEngine-source.zip native .github/workflows/engine.yml assets/horizon-512.png
+      - uses: actions/cache@v4
+        id: rust
+        with:
+          path: engine/Packages/IDeviceBridge/IDevice.xcframework
+          key: bridge-ios-b619f83-v1
+      - name: Build device bridge
+        if: steps.rust.outputs.cache-hit != 'true'
+        working-directory: engine
+        run: |
+          rustup target add aarch64-apple-ios
+          Packages/IDeviceBridge/build-rust.sh
+      - name: Compile HubSoft Engine
+        working-directory: engine
+        run: |
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate
+          xcodebuild -quiet -project Atelier.xcodeproj -scheme Atelier -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" MARKETING_VERSION=0.1.0 build
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Atelier.app Payload/
+          plutil -p Payload/Atelier.app/Info.plist | grep -E 'hubsoftengine|HubSoft Engine|io.github.ryzn-eu'
+          zip -qry ../HubSoftEngine.ipa Payload
+          cd ..
+          unzip -tq HubSoftEngine.ipa
+          shasum -a 256 HubSoftEngine.ipa HubSoftEngine-source.zip > SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HubSoftEngine
+          path: |
+            HubSoftEngine.ipa
+            HubSoftEngine-source.zip
+            SHA256.txt
+      - name: Verify routes and profile renewal
+        working-directory: engine/Packages/AtelierKit
+        run: swift test --filter 'HorizonRouteTests|AppProfileRenewalTests|StoreLinkTests|BackgroundRoundTests'

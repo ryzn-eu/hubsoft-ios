@@ -1,0 +1,7 @@
+# Horizon HubSoft Engine
+
+Fork sperimentale iOS 17+ di [Atelier 0.8.1 alpha](https://github.com/atelierstore/Atelier/tree/b619f839b4212d5a62f800450209f3ddd35b96a6), modificato il 16 dicembre 2026. GPL-3.0-only. Le modifiche includono identità, schermata Horizon, rinnovi, fonte e collegamenti. Le parti di Atelier mantengono le attribuzioni originali. Licenze e avvisi si trovano nei sorgenti della release.
+
+Il workflow engine.yml in .github/workflows applica prepare.py a un checkout pulito del commit indicato, genera il progetto con XcodeGen e compila per iPhone. Per la riproduzione locale seguire i passi del workflow su macOS con Xcode 26, Rust e XcodeGen. Lo ZIP contiene il progetto già modificato. Dalla sua cartella HubSoftEngine seguire la sezione Building del README originale senza riapplicare prepare.py.
+
+La PWA apre hubsoftengine://aura per la scheda di Aura Music e hubsoftengine://dashboard per i profili. Nessun parametro esterno viene accettato. Verificare sempre la fonte e confermare sul dispositivo. La firma personale e il primo avvio richiedono un metodo di installazione già funzionante e autorizzato. Il motore richiede una connessione locale compatibile e l’associazione per il rinnovo. iOS controlla il tempo in background. Verificare le scadenze in Libreria. Evitare di condividere credenziali, certificati o pairing. La versione sperimentale non è certificata da Apple né collaudata su iPhone 12.
