@@ -4,18 +4,24 @@
 
   const bootstrap = 'https://ryzn-eu.github.io/hubsoft-ios/assets/hubsoft-engine-start.py';
   const sha256 = '756b5aef008b10d34d5bdb450b00933e62f40bf6701b3c3832c537b10a35b9b1';
-  const localDirectory = '"$HOME/Documents/.hubsoft"';
-  const localScript = '"$HOME/Documents/.hubsoft/engine-bootstrap.py"';
-  const pendingScript = '"$HOME/Documents/.hubsoft/engine-bootstrap.next.py"';
-  function sideloader(action) {
-    const command = [
-      `mkdir -p ${localDirectory}`,
-      `curl -fsSL --connect-timeout 20 --proto '=https' --proto-redir '=https' -o ${pendingScript} ${bootstrap}`,
-      `printf '%s  %s\\n' '${sha256}' ${pendingScript} | shasum -a 256 -c`,
-      `mv ${pendingScript} ${localScript}`,
-      `python3 ${localScript} ${action}`,
-    ].join(' && ');
-    return 'ashell:' + encodeURIComponent(command);
+  function sideloader() {
+    // a-Shell's URL handler is a command launcher. Use one Python invocation
+    // without relying on shell pipelines, expansion or optional utilities.
+    const loader = [
+      'import hashlib, sys, urllib.request',
+      'try:',
+      `    with urllib.request.urlopen("${bootstrap}", timeout=30) as response:`,
+      '        data = response.read(32768)',
+      `    if hashlib.sha256(data).hexdigest() != "${sha256}":`,
+      '        raise ValueError("impronta del programma non valida")',
+      'except (OSError, ValueError) as error:',
+      '    print("HubSoft: impossibile avviare il sideloader:", error)',
+      '    sys.exit(1)',
+      'sys.argv = ["hubsoft-engine-start.py", "install"]',
+      'exec(compile(data, sys.argv[0], "exec"), {"__name__": "__main__"})',
+    ].join('\n');
+    const encoded = btoa(loader);
+    return 'ashell:' + encodeURIComponent(`python3 -c 'exec(__import__("base64").b64decode("${encoded}"))'`);
   }
 
   const profile = 'https://raw.githubusercontent.com/iamgasgass/iLoaderX/1236fedb15ee771a4fc2ba7158f3c0cf63f81e10/site/Loopback.yaml';
@@ -42,14 +48,16 @@
       title: 'Installa Horizon Engine',
       help: 'HubSoft apre il sideloader, scarica l’IPA e verifica l’impronta. Tieni aperto a-Shell e conferma l’associazione e la firma quando richieste.',
       label: 'Avvia il sideloader',
-      url: sideloader('install'),
+      url: sideloader(),
     },
   ];
   const title = document.getElementById('install-step-title');
   const help = document.getElementById('install-step-help');
   const action = document.getElementById('install-step-action');
+  const connected = document.getElementById('install-vpn-confirm');
+  const profileHelp = document.getElementById('install-profile-help');
   const back = document.getElementById('install-step-back');
-  const storageKey = 'hs.engine.bootstrap.v1';
+  const storageKey = 'hs.engine.bootstrap.v2';
   let step = 0;
   let waiting = false;
   let backgrounded = false;
@@ -61,6 +69,8 @@
     action.textContent = current.label;
     action.href = current.url;
     back.hidden = step === 0;
+    connected.hidden = step !== 1;
+    profileHelp.hidden = step !== 1;
   }
 
   function move(index) {
@@ -77,7 +87,7 @@
   } catch {}
   render();
   action.addEventListener('click', () => {
-    if (step === steps.length - 1) return;
+    if (step === 1 || step === steps.length - 1) return;
     waiting = true;
     // Save the next instruction before iOS leaves the page. A return from
     // another app is not a signal that App Store or VPN setup succeeded.
@@ -88,5 +98,6 @@
     if (document.hidden) backgrounded = true;
     else if (backgrounded) move(step + 1);
   });
+  connected.addEventListener('click', event => { event.preventDefault(); move(2); });
   back.addEventListener('click', event => { event.preventDefault(); move(step - 1); });
 })();
