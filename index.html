@@ -149,7 +149,25 @@ function horizonIPA(a){
 }
 function horizonDeviceID(id){return typeof id==='string'&&/^[a-f0-9-]{36}$/i.test(id);}
 function horizonDeepLink(a){const d=horizonIPA(a);if(!d||!validId(a.id))throw Error('Pubblica un link GitHub Raw diretto a un file IPA.');if(!user?.uid||!/^[A-Za-z0-9_-]+$/.test(user.uid))throw Error('Accedi allo Store.');return 'horizonremote://catalog-install?app='+encodeURIComponent(a.id)+'&account='+encodeURIComponent(user.uid);}
-function horizonOpenLocal(a){if(os()!=='iOS')throw Error('Apri dallo stesso iPhone.');const link=horizonDeepLink(a);modal.innerHTML=`<h1>Installa ${e(a.name)}</h1>${icon(a)}<p>La richiesta viene aperta nel motore Horizon già configurato. La conferma e il risultato dell'installazione sono gestiti dal motore iOS.</p><a class="btn" href="${e(link)}">Apri il motore Horizon</a><p class="horizon-install-note">Se non si apre, il motore nativo non è stato configurato. La sola PWA non può installare un IPA.</p><a class="horizon-ios-help" href="./ios-setup.html">Configurazione iniziale</a><div class="actions"><button class="secondary" data-act="horizon-panel" data-id="${e(a.id)}">Controlla stato</button><button class="secondary" data-act="close">Chiudi</button></div>`;if(!modal.open)modal.showModal();location.href=link;}
+function sideStoreLink(a){
+  const ipa=horizonIPA(a);
+  if(!ipa)throw Error('URL IPA non valido.');
+  return 'sidestore://install?url='+encodeURIComponent(ipa.url);
+}
+function horizonOpenLocal(a){
+  if(os()!=='iOS')throw Error('Apri dallo stesso iPhone.');
+  const link=sideStoreLink(a),ipa=horizonIPA(a);
+  modal.innerHTML=`<h1>Installa ${e(a.name)}</h1>${icon(a)}
+  <p>Controlla la fonte e conferma l’importazione in SideStore. Firma, installazione e rinnovo sono gestiti su questo iPhone.</p>
+  <p style="overflow-wrap:anywhere">${e(ipa.url)}</p>
+  <a class="btn" href="${e(link)}">Installa con SideStore</a>
+  <p class="horizon-install-note">Se l’importazione non parte, apri prima SideStore e riprova oppure <a href="${e(ipa.url)}" target="_blank" rel="noopener noreferrer">scarica l’IPA</a> e importala da File. Verifica esito e scadenza in My Apps.</p>
+  <a class="horizon-ios-help" href="./ios-setup.html">Configurazione e rinnovo</a>
+  <details><summary>Motore Horizon</summary><a class="btn" href="${e(horizonDeepLink(a))}">Apri Horizon</a>
+  <button class="secondary" data-act="horizon-panel" data-id="${e(a.id)}">Stato richieste Horizon</button></details>
+  <div class="actions"><button class="secondary" data-act="close">Chiudi</button></div>`;
+  if(!modal.open)modal.showModal();
+}
 
 async function horizonRemotePanel(a){
   if(!a||!horizonIPA(a))throw Error('IPA non disponibile nel catalogo iOS.');
@@ -159,7 +177,7 @@ async function horizonRemotePanel(a){
   const statuses={queued:'In attesa del dispositivo',running:'Installazione in corso / esito non ancora ricevuto',installed:'Installata (confermata dal motore)',failed:'Installazione non riuscita',cancelled:'Annullata sul dispositivo',expired:'Richiesta scaduta'};
   const history=records.flatMap(([id,dev])=>Object.values(jobs?.[id]||{}).filter(j=>j?.appId===a.id).map(j=>({j,dev}))).sort((a,b)=>(b.j.requestedAt||0)-(a.j.requestedAt||0)).slice(0,10);
   const rows=history.map(({j,dev})=>`<div class="row"><span>${e(dev.name||'iPhone')} · ${e(statuses[j.status==='queued'&&typeof j.requestedAt==='number'&&Date.now()-j.requestedAt>=86400000?'expired':j.status]||'Stato non riconosciuto')}</span><small>${j.requestedAt?e(new Date(j.requestedAt).toLocaleString('it-IT')):''}</small></div>`).join('');
-  modal.innerHTML=`<h1>Installa ${e(a.name)} su iPhone</h1>${icon(a)}<p>Invia una richiesta al dispositivo collegato al tuo account Horizon. L’installazione richiede il motore iOS configurato e la conferma sul dispositivo.</p>${os()==='iOS'?`<button data-act="horizon-local" data-id="${e(a.id)}">Apri il motore su questo iPhone</button>`:''}<h2>Dispositivi registrati</h2>${records.length?records.map(([id,d])=>`<div class="row"><div><b>${e(d.name||'iPhone')}</b><small>Ultimo contatto: ${d.lastSeen?e(new Date(d.lastSeen).toLocaleString('it-IT')):'non disponibile'}</small></div><button data-act="horizon-send" data-id="${e(a.id)}" data-device="${e(id)}">Invia richiesta</button></div>`).join(''):'<p>Nessun dispositivo attivo. Apri Horizon Remote nelle impostazioni del motore iOS, accedi allo stesso account e registra il telefono.</p>'}${history.length?`<h2>Ultime richieste</h2>${rows}`:''}<div class="actions"><button class="secondary" data-act="horizon-panel" data-id="${e(a.id)}">Aggiorna stato</button><button class="secondary" data-act="close">Chiudi</button></div>`;
+  modal.innerHTML=`<h1>Installa ${e(a.name)} su iPhone</h1>${icon(a)}<p>Invia una richiesta al dispositivo collegato al tuo account Horizon. L’installazione richiede il motore iOS configurato e la conferma sul dispositivo.</p>${os()==='iOS'?`<button data-act="horizon-local" data-id="${e(a.id)}">Scegli installer su questo iPhone</button>`:''}<h2>Dispositivi registrati</h2>${records.length?records.map(([id,d])=>`<div class="row"><div><b>${e(d.name||'iPhone')}</b><small>Ultimo contatto: ${d.lastSeen?e(new Date(d.lastSeen).toLocaleString('it-IT')):'non disponibile'}</small></div><button data-act="horizon-send" data-id="${e(a.id)}" data-device="${e(id)}">Invia richiesta</button></div>`).join(''):'<p>Nessun dispositivo attivo. Apri Horizon Remote nelle impostazioni del motore iOS, accedi allo stesso account e registra il telefono.</p>'}${history.length?`<h2>Ultime richieste</h2>${rows}`:''}<div class="actions"><button class="secondary" data-act="horizon-panel" data-id="${e(a.id)}">Aggiorna stato</button><button class="secondary" data-act="close">Chiudi</button></div>`;
   if(!modal.open)modal.showModal();
 }
 
