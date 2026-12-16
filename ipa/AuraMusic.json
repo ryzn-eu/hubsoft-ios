@@ -1,0 +1,16 @@
+{
+  "name": "Aura Music",
+  "bundleIdentifier": "europee.aura.horizon.ios",
+  "build": "68",
+  "minimumOSVersion": "16.0",
+  "signed": false,
+  "sha256": "fa62cdec738a66090a24958897737de8ee741334db8067a4a7819ee21457c0ba",
+  "distributions": {
+    "iOS": {
+      "mode": "file",
+      "version": "8.2.6",
+      "size": "244.9 MB",
+      "url": "https://github.com/ryzn-eu/hubsoft-ios/releases/download/auramusic-8.2.6-68/AuraMusic.ipa"
+    }
+  }
+}
