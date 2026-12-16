@@ -24,6 +24,32 @@
         "entitlements": [],
         "privacy": {}
       }
+    },
+    {
+      "name": "HubSoft Engine",
+      "bundleIdentifier": "io.github.ryzn-eu.hubsoft.engine",
+      "developerName": "Horizon",
+      "localizedDescription": "Versione sperimentale di HubSoft Engine basata su Atelier. Richiede firma e configurazione iniziale.",
+      "iconURL": "https://ryzn-eu.github.io/hubsoft-ios/assets/horizon-512.png",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "buildVersion": "3",
+          "marketingVersion": "0.1.0-alpha",
+          "date": "2026-12-16T20:27:43Z",
+          "downloadURL": "https://github.com/ryzn-eu/hubsoft-ios/releases/download/engine-0.1.0-b3/HubSoftEngine.ipa",
+          "size": 13857971,
+          "sha256": "9336a1df49d6d55527e0edc0b66babba762f9099f903312aa83f18964f8f5b33",
+          "minOSVersion": "17.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSLocalNetworkUsageDescription": "HubSoft Engine pairs with this iPhone over the local network, and installs apps through that pairing.",
+          "NSCameraUsageDescription": "HubSoft Engine uses the camera to scan QR codes for sources."
+        }
+      }
     }
   ],
   "news": []

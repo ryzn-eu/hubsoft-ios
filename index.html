@@ -157,15 +157,16 @@ function sideStoreLink(a){
 function horizonOpenLocal(a){
   if(os()!=='iOS')throw Error('Apri dallo stesso iPhone.');
   const link=sideStoreLink(a),ipa=horizonIPA(a);
+  const engine=ipa.url==='https://github.com/ryzn-eu/hubsoft-ios/releases/download/auramusic-8.2.6-68/AuraMusic.ipa'?'hubsoftengine://aura':'';
   const atelier='atelier://install?url='+encodeURIComponent(ipa.url)+(ipa.url==='https://github.com/ryzn-eu/hubsoft-ios/releases/download/auramusic-8.2.6-68/AuraMusic.ipa'?'&source='+encodeURIComponent('https://ryzn-eu.github.io/hubsoft-ios/source.json'):'');
   modal.innerHTML=`<h1>Installa ${e(a.name)}</h1>${icon(a)}
   <p>Per firmare l’IPA serve un’app nativa configurata su questo iPhone.</p>
   <a class="horizon-ios-help" href="./ios-setup.html">Prima installazione e rinnovo ›</a>
   <p style="overflow-wrap:anywhere">${e(ipa.url)}</p>
-  <div class="actions"><a class="btn" href="${e(atelier)}">Installa con Atelier</a>
+  <div class="actions">${engine?'<a class="btn" href="hubsoftengine://aura">Apri in HubSoft Engine</a>':''}<a class="btn secondary" href="${e(atelier)}">Installa con Atelier</a>
   <a class="btn secondary" href="${e(link)}">Apri SideStore</a></div>
   <p class="horizon-install-note">Conferma nell’app scelta e verifica lì la scadenza. Se non si apre, <a href="${e(ipa.url)}" target="_blank" rel="noopener noreferrer">scarica l’IPA</a> per importarla da File.</p>
-  <details><summary>Motore Horizon</summary><a class="btn" href="${e(horizonDeepLink(a))}">Apri Horizon</a>
+  <details><summary>Horizon Remote · servizio separato</summary><a class="btn" href="${e(horizonDeepLink(a))}">Apri Horizon</a>
   <button class="secondary" data-act="horizon-panel" data-id="${e(a.id)}">Stato richieste Horizon</button></details>
   <div class="actions"><button class="secondary" data-act="close">Chiudi</button></div>`;
   if(!modal.open)modal.showModal();
