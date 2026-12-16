@@ -29,6 +29,7 @@ jobs:
           xcodebuild -version
           cd engine
           python3 ../native/prepare.py
+          python3 ../native/test_fixture.py
           for f in Atelier/Assets.xcassets/AppIcon.appiconset/*.png; do
             sips -z 1024 1024 ../assets/horizon-512.png --out "$f" >/dev/null
           done

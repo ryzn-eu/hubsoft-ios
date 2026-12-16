@@ -1,0 +1,46 @@
+name: Verify HubSoft Engine build 3
+on: workflow_dispatch
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: HubSoftEngine
+          github-token: ${{ github.token }}
+          run-id: 49892644171
+      - run: |
+          shasum -a 256 -c SHA256.txt
+          unzip -q HubSoftEngine-source.zip 'HubSoftEngine/*'
+          export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
+          cd HubSoftEngine
+          python3 ../native/test_fixture.py
+          cd Packages/AtelierKit
+          swift test --filter 'HorizonRouteTests|AppProfileRenewalTests|StoreLinkTests|BackgroundRoundTests|DownloadKitTests'
+  preview:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: HubSoftEngine
+          github-token: ${{ github.token }}
+          run-id: 49892644171
+      - name: Publish GPL sources with the test build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256.txt
+          unzip -tq HubSoftEngine-source.zip
+          unzip -p HubSoftEngine-source.zip HubSoftEngine/LICENSE | grep 'GNU GENERAL PUBLIC LICENSE'
+          gh release create "engine-0.1.0-b3" --target "$GITHUB_SHA" -R "$GITHUB_REPOSITORY" --prerelease --latest=false --title "HubSoft Engine 0.1.0 · Test 3" --notes "IPA non firmata per iOS 17+. Derivata da Atelier 0.8.1 alpha (GPL-3.0-only). Codice completo nello ZIP HubSoftEngine-source. Prima installazione, pairing e rinnovo richiedono verifica su dispositivo. La connessione locale deve essere configurata. Non inserire credenziali Apple nella PWA." HubSoftEngine.ipa HubSoftEngine-source.zip SHA256.txt
