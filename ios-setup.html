@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 })();
 </script>
-</head><body><div id="hsGate"><article><img src="./assets/horizon-180.png" alt=""><small>HORIZON · HUBSOFT</small>
+<style>#wizard [hidden]{display:none!important}#wizard article{scroll-margin-top:24px}#wizard button{margin-bottom:10px}</style></head><body><div id="hsGate"><article><img src="./assets/horizon-180.png" alt=""><small>HORIZON · HUBSOFT</small>
 <h1>HubSoft per iPhone</h1><p>Questa versione dello store è riservata a iOS. Apri il sito sul tuo iPhone con Safari.</p>
 <button type="button" aria-controls="hsSteps" hidden>Installa</button>
 <ol id="hsSteps" tabindex="-1" hidden><li>In <b>Safari</b> apri il menu e tocca <b>Condividi</b>.</li><li>Scegli <b>Aggiungi alla schermata Home</b>. Se manca, cerca in <b>Modifica azioni</b>.</li><li>Se disponibile, attiva <b>Apri come app web</b>. Tocca <b>Aggiungi</b>.</li><li>Torna alla Home e apri <b>HubSoft</b>.</li></ol>
@@ -56,10 +56,31 @@ document.addEventListener('DOMContentLoaded',()=>{
 <p>iOS 17 o successivo · IPA non firmata<br>Associazione senza computer sperimentale su iOS 27.</p>
 <a class="btn" href="hubsoftengine://dashboard">Apri il pannello Horizon</a>
 <details open id="bootstrap"><summary style="margin-top:18px">iOS 27 · Prima installazione senza PC</summary>
-<p>Procedura sperimentale per iPhone. Richiede un account Apple, uno strumento di firma esterno e una connessione locale. La PWA non firma da sola.</p>
-<ol><li>Se non hai un gestore di firma, consulta i <a href="https://github.com/FrizzleM/siboot#readme" target="_blank" rel="noopener noreferrer">requisiti ufficiali di siboot</a>. Verifica prima che gli strumenti richiesti siano disponibili. Non inserire credenziali Apple in questa pagina.</li>
-<li>Su Wi-Fi, segui la procedura di associazione dello strumento scelto. Conferma su iPhone le autorizzazioni dopo averle verificate.</li>
-<li>In siboot seleziona l’installazione di un’IPA da link e incolla l’indirizzo qui sotto. In alternativa importa l’IPA da File.</li></ol>
+<p>Servono due app gratuite, Wi-Fi e un account Apple personale. Dopo ogni download torna a Horizon dalla Home. I passaggi sono sperimentali su iOS 27.1.</p>
+<div id="wizard">
+<article><h3>1 · Installa le due app</h3>
+<a class="btn" href="https://apps.apple.com/it/app/id1473805438">Installa a-Shell</a>
+<a class="btn" href="https://apps.apple.com/it/app/id6744321968">Installa Clash Mi</a>
+<p>Conferma «Ottieni» per ciascuna app. Usa a-Shell completa per il comando di rinnovo.</p></article>
+<article hidden><h3>2 · Configura la connessione</h3>
+<p>Su Wi-Fi, apri la guida e scegli «Add to Clash Mi». Controlla il profilo Loopback.yaml prima di autorizzare la VPN. Selezionalo e attiva la connessione. Evita altre VPN durante la firma.</p>
+<a class="btn" href="https://iamgasgass.github.io/iLoaderX/loopback.html#clashmi">Apri la guida Loopback</a></article>
+<article hidden><h3>3 · Avvia siboot X</h3>
+<p>In Impostazioni → Privacy e sicurezza attiva Modalità sviluppatore. Se manca, riprova durante l’associazione. Dopo il riavvio torna qui.</p>
+<a class="btn" href="https://github.com/iamgasgass/sibootX/tree/main/ashell#running-it">Apri le istruzioni di siboot X</a>
+<p>Il comando nella sezione «Running it» scarica ed esegue software di terzi. Controlla il progetto prima di usarlo in a-Shell. Consenti la rete locale. Per riaprire lo strumento digita <b>sibootx</b>.</p></article>
+<article hidden><h3>4 · Firma sul telefono</h3>
+<p>Scarica l’IPA e selezionala da File nella scheda Install di siboot X. Per il rinnovo del passo 5 installa Aura Music direttamente con siboot X. Se vuoi anche il pannello nativo, ripeti per Engine usando il download sotto la guida.</p>
+<a class="btn" href="https://github.com/ryzn-eu/hubsoft-ios/releases/download/auramusic-8.2.6-68/AuraMusic.ipa">Scarica Aura Music</a>
+<p>Tocca Install → Start pairing. In Impostazioni → Privacy e sicurezza → Modalità sviluppatore scegli «Pair with siboot X» e conferma il codice. Torna in a-Shell e tienila aperta. La firma richiede accesso Apple tramite lo strumento di terzi. Procedi solo se ti fidi. Non inviare password o codici a Horizon.</p>
+<p>Autorizza il tuo profilo in Impostazioni → Generali → VPN e gestione dispositivo. Verifica che l’app si apra.</p></article>
+<article hidden><h3>5 · Programma il rinnovo</h3>
+<p>Vale per le app installate da siboot X. Controlla le azioni prima di aggiungere il comando del progetto. Avvia Clash Mi, esegue il rinnovo in a-Shell e spegne la VPN. Provalo una volta e verifica la nuova scadenza in My Apps.</p>
+<a class="btn" href="https://www.icloud.com/shortcuts/0c3c4e84df0f4854b6ad93a4dfe4f29d">Apri sibootx refresh</a>
+<p>In Comandi Rapidi → Automazione → + scegli Ora del giorno, ogni giorno quando sei su Wi-Fi, e «Esegui immediatamente». Seleziona sibootx refresh. iOS può richiedere lo sblocco o interrompere l’azione. Controlla la data prima dei 7 giorni. Se serve esegui il comando manualmente.</p></article>
+<button id="prev" hidden>Indietro</button> <button id="next">Ho entrambe le app →</button>
+</div>
+<h3>Download del motore opzionale</h3>
 <button type="button" id="copyEngine" aria-live="polite">Copia link dell’IPA</button>
 <a class="btn" id="engineIPA" href="https://github.com/ryzn-eu/hubsoft-ios/releases/download/engine-0.1.0-b3/HubSoftEngine.ipa">Scarica HubSoft Engine</a>
 <p><a href="https://github.com/ryzn-eu/hubsoft-ios/releases/tag/engine-0.1.0-b3">Verifica sorgenti e impronta SHA-256</a></p>
@@ -90,6 +111,23 @@ if(!document.documentElement.hasAttribute('data-hs')){
 }
 </script><script>
 if(!document.documentElement.hasAttribute('data-hs')){
+const steps=Array.from(document.querySelectorAll('#wizard article')),prev=document.querySelector('#prev'),next=document.querySelector('#next');
+let current=0;
+try{current=Number(localStorage.getItem('hs.setup.v1'))}catch{}
+function showStep(i){
+ current=Number.isInteger(i)&&i>=0&&i<steps.length?i:0;
+ steps.forEach((el,j)=>el.hidden=j!==current);
+ prev.hidden=current===0;
+ next.textContent=['Ho entrambe le app →','VPN attiva →','Ho aperto siboot X →','Configura rinnovo →','Ricomincia'][current];
+}
+function moveStep(delta){
+ showStep(current+delta);
+ try{localStorage.setItem('hs.setup.v1',String(current))}catch{}
+ steps[current].scrollIntoView({block:'start'});
+}
+showStep(current);
+prev.onclick=()=>moveStep(-1);
+next.onclick=()=>moveStep(1);
 document.getElementById('copyEngine').onclick=async function(){try{await navigator.clipboard.writeText(document.getElementById('engineIPA').href);this.textContent='Link copiato · Incollalo nel gestore'}catch{this.textContent='Tieni premuto Scarica e scegli Copia link'}};document.getElementById('copy').onclick=async function(){try{await navigator.clipboard.writeText(document.getElementById('feed').href);this.textContent='Indirizzo copiato'}catch{this.textContent='Tieni premuto il link per copiarlo'}}
 }
 </script></body></html>
