@@ -2,6 +2,7 @@
 import SwiftUI
 import AtelierCore
 import CertKit
+import InstallKit
 
 struct HorizonView: View {
     let items: [LibraryItem]
@@ -9,13 +10,34 @@ struct HorizonView: View {
     @State private var renewing = false
     private var service: ProfileRenewals { ProfileRenewals.shared }
 
+    private var connection: String {
+        switch RouteASetup.shared.network {
+        case .some(.ready): return "Servizio iOS raggiungibile"
+        case .some(.vpnOff): return "Tunnel locale disattivato"
+        case .some(.noWiFi): return "Connettiti al Wi-Fi"
+        case .some(.unreachable): return "Servizio iOS non raggiungibile"
+        case nil: return "Connessione da verificare"
+        }
+    }
+
     var body: some View {
         NavigationStack {
             List {
                 Section("Horizon • iOS") {
                     Label(RouteASetup.shared.isPaired ? "Dispositivo associato" : "Associazione necessaria",
                           systemImage: RouteASetup.shared.isPaired ? "checkmark.circle.fill" : "iphone")
-                    Button("Configura firma e connessione") { tab = .settings }
+                    NavigationLink("Associazione e connessione") { InstallSetupView() }
+                    NavigationLink("Account Apple e certificati") { CertificatesView() }
+                    LabeledContent("Rete", value: connection)
+                    Button(RouteASetup.shared.isCheckingAgain ? "Verifica in corso…" : "Verifica connessione") {
+                        Task { await RouteASetup.shared.checkAgain() }
+                    }.disabled(RouteASetup.shared.isCheckingAgain)
+                    NavigationLink("Diagnostica") { CheckupView() }
+                }
+                Section("Applicazioni") {
+                    Button("Apri Aura Music nel catalogo") {
+                        StoreLinks.shared.open(URL(string: "atelier://viewapp?bundleid=europee.aura.horizon.ios&source=https%3A%2F%2Fryzn-eu.github.io%2Fhubsoft-ios%2Fsource.json")!)
+                    }
                     Button("Sfoglia il catalogo") { tab = .browse }
                     Link("Apri HubSoft sul web", destination: URL(string: "https://ryzn-eu.github.io/hubsoft-ios/")!)
                 }

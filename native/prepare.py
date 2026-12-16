@@ -38,3 +38,17 @@ edit(p,'StoreLinks.shared.open(url)','''if url.scheme?.lowercased() == "hubsofte
 shutil.copy(here/'HorizonView.swift',src)
 for directory,filename in [('Sources/SourceKit','HorizonRoute.swift'),('Tests/SourceKitTests','HorizonRouteTests.swift')]:
     shutil.copy(here/filename, Path('Packages/AtelierKit')/directory)
+# Recognize an already-connected compatible local tunnel. The original
+# service readiness checks and pairing records are still required.
+p=src+'RouteA/RouteASetup.swift'
+edit(p,'vpnURL.map { UIApplication.shared.canOpenURL($0) } ?? false','''(vpnURL.map { UIApplication.shared.canOpenURL($0) } ?? false)
+            || RouteANetwork.interfaces().contains { $0.name.hasPrefix("utun") && $0.address == RouteANetwork.tunnelAddress }''')
+p=src+'RouteA/InstallSetupView.swift'
+edit(p,'cardText("Get LocalDevVPN from the App Store", "then come back here and tap Connect")','cardText("Connessione locale", "Attiva il tunnel compatibile e torna qui.")')
+edit(p,'cardTop("Connect LocalDevVPN"', 'cardTop("Connessione locale"')
+edit(p,'Text("LocalDevVPN is a free App Store app. It lets Atelier reach iOS\'s install service on this \\(ThisDevice.name), without sending anything off it.")','Text("Se LocalDevVPN non è disponibile, consulta i requisiti per un tunnel locale compatibile. Attivalo manualmente prima di proseguire.")')
+edit(p,'Button("Get LocalDevVPN") { openURL(RouteASetup.localDevVPNAppStore) }','Button("Guida HubSoft") { openURL(URL(string: "https://ryzn-eu.github.io/hubsoft-ios/ios-setup.html#tunnel")!) }')
+edit(p,'LocalDevVPN is connected. It switches back to Atelier by itself when an install needs it.', 'Connessione locale attiva. Mantieni il tunnel connesso per i rinnovi.')
+edit(p,'LocalDevVPN connected','Tunnel locale attivo')
+edit('project.yml', 'Atelier pairs with this', 'HubSoft Engine pairs with this')
+edit('project.yml', 'Atelier uses the camera', 'HubSoft Engine uses the camera')
