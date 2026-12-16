@@ -1,0 +1,24 @@
+name: Publish AuraMusic 8.2.6
+on:
+  push:
+    paths: ['.github/workflows/publish68.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: b26694442f5dbec5763385e8c5762400e599bcb1
+          persist-credentials: false
+      - run: |
+          cat part??? > AuraMusic.ipa
+          echo 'fa62cdec738a66090a24958897737de8ee741334db8067a4a7819ee21457c0ba  AuraMusic.ipa' > AuraMusic.sha256
+          sha256sum -c AuraMusic.sha256
+          unzip -tq AuraMusic.ipa
+          gh release upload auramusic-8.2.6-68 -R "$GITHUB_REPOSITORY" AuraMusic.ipa AuraMusic.sha256
+          gh release edit auramusic-8.2.6-68 -R "$GITHUB_REPOSITORY" --draft=false
+        env:
+          GH_TOKEN: ${{ github.token }}
