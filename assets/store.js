@@ -27,9 +27,9 @@
   function intro(title, text) {
     return `<div class="pageintro"><div><span class="eyebrow">HORIZON STORE</span><h1>${esc(title)}</h1><p>${esc(text)}</p></div></div>`;
   }
-  function icon(app) {
-    const letter = `<span ${app.icon ? 'hidden' : ''} aria-hidden="true">${esc(app.name.slice(0,1))}</span>`;
-    return `<div class="icon">${app.icon ? `<img src="${esc(app.icon)}" alt="" loading="lazy">` : ''}${letter}</div>`;
+  function icon(app, priority = false) {
+    const letter = `<span aria-hidden="true">${esc(app.name.slice(0,1))}</span>`;
+    return `<div class="icon" data-app-icon="${esc(app.id)}">${app.icon ? `<img src="${esc(app.icon)}" alt="" ${priority ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'}>` : ''}${letter}</div>`;
   }
   function appAction(app) {
     if (app.id === 'engine') return '<a class="btn primary" href="./setup.html#aggiorna">Installa o aggiorna Engine</a>';
@@ -48,7 +48,7 @@
     const app = entries.find(item => route === 'app/' + item.id);
     const query = search.value.trim().toLocaleLowerCase('it');
     if (app) {
-      root.innerHTML = intro(app.name, app.version) + `<article class="hero">${icon(app)}<div><p>${esc(app.description)}</p><div class="actionrow">${appAction(app)}</div>${app.ipa ? `<p><a href="${esc(app.ipa)}">Scarica IPA di prova</a></p>` : ''}</div></article>`
+      root.innerHTML = intro(app.name, app.version) + `<article class="hero">${icon(app,true)}<div><p>${esc(app.description)}</p><div class="actionrow">${appAction(app)}</div>${app.ipa ? `<p><a href="${esc(app.ipa)}">Scarica IPA di prova</a></p>` : ''}</div></article>`
         + (app.images || []).map(src => `<img class="detail-img" src="${esc(src)}" alt="Screenshot di ${esc(app.name)}" loading="lazy">`).join('');
       return;
     }
@@ -68,7 +68,7 @@
     const visible = entries.filter(item => (!category || item.category === category) && (!query || [item.name,item.category,item.description].some(v => v.toLocaleLowerCase('it').includes(query))));
     const featured = entries.find(item => item.id === 'aura') || entries[0];
     const hero = route === 'home' && !query && featured
-      ? `<article class="hero">${icon(featured)}<div><span class="eyebrow">In primo piano</span><h2>${esc(featured.name)}</h2><p>${esc(featured.description)}</p><div class="actionrow"><a class="btn primary" href="#app/${esc(featured.id)}">Vedi app</a><a class="btn secondary" href="./setup.html">Configura Engine</a></div></div></article>` : '';
+      ? `<article class="hero">${icon(featured,true)}<div><span class="eyebrow">In primo piano</span><h2>${esc(featured.name)}</h2><p>${esc(featured.description)}</p><div class="actionrow"><a class="btn primary" href="#app/${esc(featured.id)}">Vedi app</a><a class="btn secondary" href="./setup.html">Configura Engine</a></div></div></article>` : '';
     root.innerHTML = intro(query ? 'Risultati' : 'Esplora', 'Le applicazioni Horizon per iPhone.') + hero + status
       + '<div class="filters">' + [''].concat(allCategories).map(name => `<button type="button" class="secondary" data-category="${esc(name)}" aria-pressed="${name === category}">${esc(name || 'Tutte')}</button>`).join('') + '</div>'
       + (visible.length ? `<section class="appgrid">${visible.map(tile).join('')}</section>` : '<p>Nessuna applicazione da mostrare.</p>');
@@ -110,7 +110,12 @@
       if (!cmsIcons.has(key)) get(cms + '/' + app.id + '/icon.json').then(picture).then(src => {
         cmsIcons.set(key, src);
         const current = entries.find(item => item.id === app.id && item.version === app.version);
-        if (current && src) { current.icon = src; render(); }
+        if (current && src) {
+          current.icon = src;
+          for (const placeholder of root.querySelectorAll(`[data-app-icon="${app.id}"]`)) {
+            placeholder.outerHTML = icon(current, !!placeholder.closest('.hero'));
+          }
+        }
       }).catch(() => {});
     }
     for (const app of packaged.value?.apps || []) {
@@ -138,6 +143,11 @@
       }).catch(() => {});
     }
   }
+  root.addEventListener('load', event => {
+    if (event.target instanceof HTMLImageElement && event.target.parentElement.classList.contains('icon')) {
+      event.target.nextElementSibling.hidden = true;
+    }
+  }, true);
   root.addEventListener('error', event => {
     if (event.target instanceof HTMLImageElement && event.target.parentElement.classList.contains('icon')) {
       event.target.hidden = true;
