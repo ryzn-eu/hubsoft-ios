@@ -107,8 +107,9 @@
     $('install-step-title').textContent = title;
     $('install-step-help').textContent = body;
     $('explanation').textContent = s.detail;
-    action.textContent = label;
-    action.href = confirm ? '#continua' : s.url;
+    const openShell = confirm && updating && step === 1;
+    action.textContent = openShell ? 'Loopback connesso · Apri a-Shell' : label;
+    action.href = openShell ? steps[3].url : confirm ? '#continua' : s.url;
     $('install-step-back').hidden = !step;
     $('repeat').hidden = !confirm;
     $('repeat').href = s.url;
@@ -175,7 +176,8 @@
   function depart(event) {
     if (busy) { event.preventDefault(); return; }
     if (confirm && event.currentTarget === action) {
-      event.preventDefault(); move(updating && step === 1 ? 3 : step+1); return;
+      if (updating && step === 1) move(3);
+      else { event.preventDefault(); move(step+1); return; }
     }
     busy = true;
     setTimeout(() => { busy = false; }, 1200);
