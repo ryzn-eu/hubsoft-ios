@@ -2,8 +2,8 @@
   const flow = document.getElementById('guided-install');
   if (!flow) return;
 
-  const bootstrap = 'https://ryzn-eu.github.io/hubsoft-ios/assets/hubsoft-engine-start.py?v=a2ff7dcc14a7';
-  const sha256 = 'a2ff7dcc14a78df2b762be32b08b8df5af499352c136e69be65d9c2152a33ea9';
+  const bootstrap = 'https://ryzn-eu.github.io/hubsoft-ios/assets/hubsoft-engine-start.py?v=9edc158df140';
+  const sha256 = '9edc158df140bffed143676326761414e266bb0230516855dac52e945e5c2475';
   function sideloader() {
     // a-Shell's URL handler is a command launcher. Use one Python invocation
     // without relying on shell pipelines, expansion or optional utilities.
@@ -84,6 +84,11 @@
   let resuming = read(launch) === '1';
   let updating = ['#aggiorna', '#aggiorna-firma'].includes(location.hash);
   if (updating) { step = location.hash === '#aggiorna-firma' ? 3 : 1; confirm = false; }
+  // A new launch of the page cannot tell a reboot from a Safari reload.
+  // In both cases, ask the user to verify Loopback before resuming the installer.
+  let reconnecting = resuming && step === 3;
+  if (reconnecting) { step = 1; confirm = false; }
+
 
   function help(show) {
     $('help').hidden = !show;
@@ -97,7 +102,8 @@
   function render() {
     const s = steps[step];
     const resume = step === 3 && resuming;
-    const [title, body, label] = confirm ? s.returned : updating && step === 3 ?
+    const [title, body, label] = confirm ? s.returned : reconnecting && step === 1 ?
+      ['Riconnetti Loopback', 'Se l’iPhone si è riavviato, conferma prima «Attiva». Apri Clash Mi e connetti Loopback, poi torna qui.', 'Riapri Clash Mi'] : updating && step === 3 ?
       ['Aggiorna Engine', 'Connetti Loopback. In a-Shell tocca «Aggiorna Engine». Usa lo stesso account della prima installazione.', 'Apri a-Shell']
       : resume ?
       ['Riprendi l’installazione', 'Dopo il riavvio conferma «Attiva». Se vedi Engine sulla Home, scegli «Engine è installato».', 'Riprendi in a-Shell']
@@ -107,9 +113,10 @@
     $('install-step-title').textContent = title;
     $('install-step-help').textContent = body;
     $('explanation').textContent = s.detail;
-    const openShell = confirm && updating && step === 1;
+    const openShell = confirm && (updating || reconnecting) && step === 1;
     action.textContent = openShell ? 'Loopback connesso · Apri a-Shell' : label;
-    action.href = openShell ? steps[3].url : confirm ? '#continua' : s.url;
+    action.href = openShell ? steps[3].url : confirm ? '#continua' : reconnecting && step === 1 ? 'clashmi://' : s.url;
+    $('developer-help').hidden = step !== 3 && !reconnecting;
     $('install-step-back').hidden = !step;
     $('repeat').hidden = !confirm;
     $('repeat').href = s.url;
@@ -176,7 +183,7 @@
   function depart(event) {
     if (busy) { event.preventDefault(); return; }
     if (confirm && event.currentTarget === action) {
-      if (updating && step === 1) move(3);
+      if ((updating || reconnecting) && step === 1) { reconnecting = false; move(3); }
       else { event.preventDefault(); move(step+1); return; }
     }
     busy = true;
@@ -199,14 +206,13 @@
   $('install-step-back').onclick = () => move(step-1);
   $('help-open').onclick = () => help($('help').hidden);
   $('play-guide').onclick = showGuide;
-  $('skip').onclick = () => move(updating && step === 1 ? 3 : step+1);
+  $('skip').onclick = () => { const next = (updating || reconnecting) && step === 1 ? 3 : step+1; reconnecting = false; move(next); };
   $('update').onclick = () => { updating = true; move(1); };
   window.addEventListener('hashchange', () => {
     if (location.hash === '#aggiorna') { updating = true; move(1); }
   });
   $('resume').onclick = () => move(3);
-  $('installed').onclick = () => move(4);
-  $('trust').onclick = $('engine-ready').onclick = () => move(4);
+  $('installed').onclick = $('trust').onclick = $('engine-ready').onclick = () => { resuming = reconnecting = false; save(launch, 0); move(4); };
   video.addEventListener('click', () => { if (!video.controls) showGuide(); });
   video.addEventListener('keydown', event => {
     if (!video.controls && (event.key === 'Enter' || event.key === ' ')) {

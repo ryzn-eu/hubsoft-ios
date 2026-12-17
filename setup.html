@@ -48,6 +48,12 @@ nav{flex-wrap:wrap;margin-top:8px;gap:0 12px}
 <video id="install-guide-video" tabindex="0" role="button" aria-label="Mostra la guida in una finestra" playsinline muted loop preload="auto" disableRemotePlayback></video>
 <a class="primary" id="install-step-action" href="https://apps.apple.com/it/app/id6744321968">Scarica Clash Mi</a>
 <p id="notice" role="status" hidden></p>
+<details id="developer-help" hidden>
+<summary>Non trovo Modalità sviluppatore</summary>
+<p>Avvia o riprendi l’abbinamento e consenti la rete locale ad a-Shell. Poi torna in Impostazioni › Privacy e sicurezza e cerca Modalità sviluppatore. Dopo il riavvio devi confermare «Attiva».</p>
+<p>Una normale app dell’App Store non può attivare questa impostazione al posto tuo.</p>
+<a href="https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device">Guida Apple alla Modalità sviluppatore</a>
+</details>
 <button id="engine-ready" hidden>Engine è installato ›</button>
 <nav aria-label="Guida">
 <a class="secondary" href="./#home">Torna allo Store</a>
@@ -72,6 +78,6 @@ nav{flex-wrap:wrap;margin-top:8px;gap:0 12px}
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 </script>
-<script src="./assets/hubsoft-engine-install.js?v=2a2ff7dcc14a7" defer></script>
+<script src="./assets/hubsoft-engine-install.js?v=9edc158df140" defer></script>
 </body>
 </html>

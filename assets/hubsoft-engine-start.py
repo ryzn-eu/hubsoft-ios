@@ -97,6 +97,10 @@ async function hsOpen(action, kind) {
       for (let n = 0; n < 20 && !inPip() && !document.hidden; n++)
         await new Promise(resolve => setTimeout(resolve, 70));
       if (document.hidden || pipWanted !== kind) return;
+      if (kind === 'pair' && !inPip()) {
+        toast('Prima apri il riquadro di siboot X. Senza il riquadro iOS può sospendere a-Shell.', true);
+        return;
+      }
     }
     const result = await act(action, {}, true);
     if (!result.ok) toast(result.message || 'Apri Impostazioni e segui la guida.', true);
@@ -125,9 +129,9 @@ function pairingPopup() {
     a = page.index("               : [steps(['Open Settings › Privacy")
     b = page.index("    actions: [settings, show", a)
     page = page[:a] + """               : [steps(['Apri Privacy e sicurezza → Modalità sviluppatore.', 'In fondo, tocca «Abbina con siboot X».', 'Usa il codice di sblocco, poi le sei cifre nel riquadro.']),
-                   stopped && h('p', {class:'error'}, 'Riapri la guida, poi esci e rientra in Modalità sviluppatore.'),
+                   stopped && h('p', {class:'error'}, 'iOS ha sospeso a-Shell. Riapri la guida, poi esci e rientra in Modalità sviluppatore.'),
                    h('details', null, h('summary', null, 'Serve aiuto?'),
-                     h('p', {class:'msg'}, 'Tieni attivi Wi-Fi e rete locale per a-Shell. Dopo un riavvio conferma Attiva, riapri HubSoft e tocca Riprendi.'))],
+                     h('p', {class:'msg'}, 'Se «Abbina con siboot X» gira a vuoto, torna in a-Shell e premi Annulla. Verifica Wi-Fi e il permesso Rete locale per a-Shell. Riconnetti Loopback in Clash Mi, poi riprendi da HubSoft e lascia aperto il riquadro di siboot X.'))],
 """ + page[b:]
     patch("const close = () => { ui.runPopup = false; render(); };",
           "const close = () => { ui.runPopup = false; if (['trust','developer','pair'].includes(pipWanted)) stopPip(); render(); };")

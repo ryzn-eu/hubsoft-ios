@@ -24,6 +24,9 @@
   function write(key, value) {
     try { localStorage.setItem(key,JSON.stringify(value)); } catch {}
   }
+  function readInterruptedSetup() {
+    try { return localStorage.getItem('hs.engine.bootstrap.v2.launch') === '1'; } catch { return false; }
+  }
   function intro(title, text) {
     return `<div class="pageintro"><div><span class="eyebrow">HORIZON STORE</span><h1>${esc(title)}</h1><p>${esc(text)}</p></div></div>`;
   }
@@ -52,6 +55,7 @@
         + (app.images || []).map(src => `<img class="detail-img" src="${esc(src)}" alt="Screenshot di ${esc(app.name)}" loading="lazy">`).join('');
       return;
     }
+    const resume = readInterruptedSetup() ? '<p><a class="btn primary" href="./setup.html">Riprendi configurazione dopo il riavvio</a></p>' : '';
     const status = issues.length ? `<p role="status">${esc(issues.join(' '))} <button type="button" class="secondary" data-reload>Riprova</button></p>` : '';
     if (route === 'aggiornamenti') {
       const known = saved(alerts);
@@ -69,7 +73,7 @@
     const featured = entries.find(item => item.id === 'aura') || entries[0];
     const hero = route === 'home' && !query && featured
       ? `<article class="hero">${icon(featured,true)}<div><span class="eyebrow">In primo piano</span><h2>${esc(featured.name)}</h2><p>${esc(featured.description)}</p><div class="actionrow"><a class="btn primary" href="#app/${esc(featured.id)}">Vedi app</a><a class="btn secondary" href="./setup.html">Configura Engine</a></div></div></article>` : '';
-    root.innerHTML = intro(query ? 'Risultati' : 'Esplora', 'Le applicazioni Horizon per iPhone.') + hero + status
+    root.innerHTML = intro(query ? 'Risultati' : 'Esplora', 'Le applicazioni Horizon per iPhone.') + resume + hero + status
       + '<div class="filters">' + [''].concat(allCategories).map(name => `<button type="button" class="secondary" data-category="${esc(name)}" aria-pressed="${name === category}">${esc(name || 'Tutte')}</button>`).join('') + '</div>'
       + (visible.length ? `<section class="appgrid">${visible.map(tile).join('')}</section>` : '<p>Nessuna applicazione da mostrare.</p>');
   }
