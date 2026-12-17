@@ -8,7 +8,7 @@
       "bundleIdentifier": "europee.aura.horizon.ios",
       "developerName": "Horizon",
       "localizedDescription": "Cerca musica, crea playlist e ascolta con la nuova home Aura.",
-      "iconURL": "https://ryzn-eu.github.io/hubsoft-ios/assets/horizon-512.png",
+      "iconURL": "https://ryzn-eu.github.io/hubsoft-ios/assets/aura-71-icon.png",
       "versions": [
         {
           "version": "8.2.6",
