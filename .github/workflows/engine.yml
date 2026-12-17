@@ -1,13 +1,19 @@
 name: HubSoft Engine
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: macOS image
+        type: choice
+        options: [macos-26, macos-15]
+        default: macos-26
   pull_request:
     paths: ['native/**', '.github/workflows/engine.yml']
 permissions:
   contents: read
 jobs:
   ios:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner == 'macos-15' && 'macos-15' || 'macos-26' }}
     timeout-minutes: 55
     env:
       HOMEBREW_NO_AUTO_UPDATE: '1'
@@ -24,6 +30,9 @@ jobs:
       - name: Prepare GPL source and Horizon assets
         run: |
           export DEVELOPER_DIR="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer"
+          if test -d /Applications/Xcode_26.3.app; then
+            export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
+          fi
           test -d "$DEVELOPER_DIR"
           echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
           xcodebuild -version
@@ -66,6 +75,8 @@ jobs:
           test "$(plutil -extract CFBundleIdentifier raw "$info")" = io.github.ryzn-eu.hubsoft.engine
           test "$(plutil -extract CFBundleDisplayName raw "$info")" = "HubSoft Engine"
           test "$(plutil -extract CFBundleURLTypes.0.CFBundleURLSchemes.0 raw "$info")" = hubsoftengine
+          test "$(plutil -extract NSSupportsLiveActivities raw "$info")" = true
+          plutil -extract UIBackgroundModes json -o - "$info" | grep '"audio"'
           test -x Payload/Atelier.app/Atelier
           test -f Payload/Atelier.app/PlugIns/AtelierShare.appex/Info.plist
           test -f Payload/Atelier.app/PlugIns/AtelierLiveActivity.appex/Info.plist
@@ -101,4 +112,4 @@ jobs:
           sha256sum -c SHA256.txt
           unzip -tq HubSoftEngine-source.zip
           unzip -p HubSoftEngine-source.zip HubSoftEngine/LICENSE | grep 'GNU GENERAL PUBLIC LICENSE'
-          gh release create "engine-0.1.0-b$GITHUB_RUN_NUMBER" --target "$GITHUB_SHA" -R "$GITHUB_REPOSITORY" --prerelease --latest=false --title "HubSoft Engine 0.1.0 · Test $GITHUB_RUN_NUMBER" --notes "IPA non firmata per iOS 17+. Derivata da Atelier 0.8.1 alpha (GPL-3.0-only). Codice completo nello ZIP HubSoftEngine-source. Prima installazione, pairing e rinnovo richiedono verifica su dispositivo. La connessione locale deve essere configurata. Non inserire credenziali Apple nella PWA." HubSoftEngine.ipa HubSoftEngine-source.zip SHA256.txt
+          gh release create "engine-0.1.0-b$GITHUB_RUN_NUMBER" --target "$GITHUB_SHA" -R "$GITHUB_REPOSITORY" --prerelease --latest=false --title "HubSoft Engine 0.1.0 · Test $GITHUB_RUN_NUMBER" --notes "IPA non firmata per iOS 17+. Derivata da Atelier 0.8.1 alpha (GPL-3.0-only). Codice completo nello ZIP HubSoftEngine-source. Guida su iPhone con PiP e Dynamic Island. Associazione locale da iOS 27 e accesso con account Apple. Prima installazione, abbinamento e rinnovo richiedono verifica su dispositivo. La connessione locale deve essere configurata. Non inserire credenziali Apple nella PWA." HubSoftEngine.ipa HubSoftEngine-source.zip SHA256.txt
