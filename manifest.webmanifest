@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Horizon Engine",
+  "name": "Horizon Store",
   "short_name": "Horizon",
-  "description": "Installazione di Horizon Engine per iPhone",
+  "description": "Catalogo Horizon per iPhone",
   "lang": "it",
   "start_url": "./",
   "scope": "./",

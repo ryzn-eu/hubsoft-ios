@@ -2,11 +2,12 @@
 import Foundation
 
 public enum HorizonRoute: Equatable {
-    case dashboard, aura
+    case dashboard, aura, updates
     public static func parse(_ url: URL) -> Self? {
         switch url.absoluteString {
         case "hubsoftengine://dashboard": return .dashboard
         case "hubsoftengine://aura": return .aura
+        case "hubsoftengine://updates": return .updates
         default: return nil
         }
     }

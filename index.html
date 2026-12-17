@@ -3,74 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#081423">
+<meta name="theme-color" content="#071322">
+<title>Horizon Store</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./assets/horizon-180.png">
-<title>Horizon Engine</title>
-<style>
-:root{color-scheme:dark;font:17px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:#081423;color:#f7fbff}
-*{box-sizing:border-box}
-body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0,#12304b 0,transparent 58%)}
-main{width:min(27rem,100%);padding:calc(18px + env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
-header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
-header{margin-bottom:18px;font-size:.88rem;color:#c7e3ff;font-weight:600}
-header span:first-child{display:flex;align-items:center;gap:10px}
-img{width:38px;height:38px;border-radius:10px}
-progress{display:block;width:100%;height:5px;border:0;border-radius:8px;background:#264258;overflow:hidden;accent-color:#6ed4ff}
-progress::-webkit-progress-bar{background:#264258}
-progress::-webkit-progress-value{background:#6ed4ff;border-radius:8px}
-h1{font-size:clamp(1.7rem,7.8vw,2.1rem);line-height:1.13;letter-spacing:-.03em;margin:28px 0 10px;text-wrap:balance;overflow-wrap:anywhere}
-p{margin:0 0 18px;color:#d0dfef}
-a,button,summary{font:inherit;text-decoration:none;color:#99d5ff;cursor:pointer;touch-action:manipulation}
-button{border:none;background:none;padding:0}
-a,button{display:inline-flex;align-items:center;min-height:46px}
-.primary{display:flex;justify-content:center;text-align:center;width:100%;background:#2374ed;color:white;border-radius:16px;padding:14px 12px;font-size:1.06rem;font-weight:650;min-height:56px}
-.primary:active{background:#185bc1}
-:focus-visible{outline:3px solid #fff;outline-offset:4px}
-#install-guide-video{display:block;width:100%;aspect-ratio:16/9;border-radius:18px;cursor:pointer;object-fit:cover;background:#102842;margin:0 auto 20px}
-nav,details,#notice{font-size:.89rem}
-nav{flex-wrap:wrap;margin-top:8px;gap:0 12px}
-#help-open{margin-left:auto}
-#help{padding:14px 0;border-top:1px solid #29435b}
-#help p{margin:4px 0 10px}
-#help a,#help button{display:flex;width:100%;text-align:left}
-#notice{margin:8px 0}
-[hidden]{display:none!important}
-@media(max-height:680px){h1{margin-top:16px}header{margin-bottom:10px}#install-guide-video{width:min(100%,15rem);margin-bottom:14px}}
-</style>
+<link rel="stylesheet" href="./assets/store.css">
+<script src="./assets/store.js" defer></script>
 </head>
-<body>
-<main id="guided-install">
-<header><span><img src="./assets/horizon-180.png" alt="">Horizon Engine</span><span id="position"></span></header>
-<progress id="progress" max="6" value="1" aria-label="Configurazione"></progress>
-<h1 id="install-step-title" aria-live="polite">Configura l’iPhone</h1>
-<p id="install-step-help"></p>
-<video id="install-guide-video" tabindex="0" role="button" aria-label="Mostra la guida in una finestra" playsinline muted loop preload="auto" disableRemotePlayback></video>
-<a class="primary" id="install-step-action" href="https://apps.apple.com/it/app/id6744321968">Scarica Clash Mi</a>
-<p id="notice" role="status" hidden></p>
-<button id="engine-ready" hidden>Engine è installato ›</button>
-<nav aria-label="Guida">
-<button id="install-step-back" hidden>‹ Indietro</button>
-<button id="help-open" aria-expanded="false" aria-controls="help">Serve aiuto?</button>
-</nav>
-<div id="help" hidden>
-<p id="explanation"></p>
-<button id="play-guide">Mostra la guida in una finestra</button>
-<a id="repeat" hidden></a>
-<button id="skip" hidden></button>
-<a id="profile-link" hidden href="https://raw.githubusercontent.com/iamgasgass/iLoaderX/1236fedb15ee771a4fc2ba7158f3c0cf63f81e10/site/Loopback.yaml">Apri il link del profilo Loopback</a>
-<button id="update">Aggiorna Engine</button>
-<button id="resume">Ho già a-Shell e Clash Mi</button>
-<button id="installed">Ho già installato Engine</button>
-<button id="trust">Devo autorizzare il mio account</button>
-<p>Per abbinare senza computer serve iOS 27 o successivo. Mantieni il Wi-Fi attivo. Conferma solo le richieste che riconosci.</p>
-<a href="https://github.com/ryzn-eu/hubsoft-ios/tree/main/native">Sorgenti e dettagli tecnici</a>
-</div>
-<noscript>Attiva JavaScript in Safari per usare la guida.</noscript>
+<body class="store">
+<header><a class="brand" href="#home"><img src="./assets/horizon-logo.png" alt="Horizon"><span>Store</span></a><input type="search" id="store-search" placeholder="Cerca applicazioni" aria-label="Cerca applicazioni"></header>
+<main id="store-content" aria-live="polite">
+<div class="pageintro"><div><span class="eyebrow">HORIZON STORE</span><h1>Esplora</h1><p>Caricamento del catalogo per iPhone…</p></div></div>
 </main>
-<script>
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
-</script>
-<script src="./assets/hubsoft-engine-install.js?v=7f3bfe63c111" defer></script>
+<nav class="store-nav" aria-label="Horizon"><a href="#home">Home</a><a href="#catalogo">App</a><a href="#aggiornamenti">Aggiornamenti</a><a href="./setup.html">Engine</a></nav>
+<noscript>Attiva JavaScript per aprire il catalogo Horizon.</noscript>
 </body>
 </html>

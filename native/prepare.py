@@ -28,6 +28,7 @@ edit(p,'TabView(selection: $tab) {','''TabView(selection: $tab) {
 edit(p,'StoreLinks.shared.open(url)','''if url.scheme?.lowercased() == "hubsoftengine" {
                 switch HorizonRoute.parse(url) {
                 case .dashboard: tab = .horizon
+                case .updates: tab = .library
                 case .aura:
                     StoreLinks.shared.open(URL(string: "atelier://viewapp?bundleid=europee.aura.horizon.ios&source=https%3A%2F%2Fryzn-eu.github.io%2Fhubsoft-ios%2Fsource.json")!)
                 case nil: break

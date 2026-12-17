@@ -3,11 +3,15 @@ import SwiftUI
 import AtelierCore
 import CertKit
 import InstallKit
+import WebKit
+import UserNotifications
 
 struct HorizonView: View {
     let items: [LibraryItem]
     @Binding var tab: RootView.Page
     @State private var renewing = false
+    @State private var showingTools = false
+    @State private var notificationStatus = ""
     private var service: ProfileRenewals { ProfileRenewals.shared }
 
     private var connection: String {
@@ -22,6 +26,22 @@ struct HorizonView: View {
 
     var body: some View {
         NavigationStack {
+            HorizonStorePage { tab = .library }
+                .navigationTitle("Horizon Store")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { showingTools = true } label: {
+                            Label("Configura Engine", systemImage: "gearshape")
+                        }
+                    }
+                }
+        }
+        .sheet(isPresented: $showingTools) { dashboard }
+    }
+
+    private var dashboard: some View {
+        NavigationStack {
             List {
                 Section("Horizon • iOS") {
                     Label(RouteASetup.shared.isPaired ? "Dispositivo associato" : "Associazione necessaria",
@@ -35,10 +55,18 @@ struct HorizonView: View {
                     NavigationLink("Diagnostica") { CheckupView() }
                 }
                 Section("Applicazioni") {
+                    Button("Attiva notifiche aggiornamenti") {
+                        Task {
+                            let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) == true
+                            if granted { UserDefaults.standard.set(true, forKey: UpdateChecks.notifyUpdatesKey) }
+                            notificationStatus = granted ? "Avvisi attivi per le app installate." : "Puoi consentire le notifiche dalle Impostazioni di iOS."
+                        }
+                    }
+                    if !notificationStatus.isEmpty { Text(notificationStatus).font(.footnote) }
                     Button("Apri Aura Music nel catalogo") {
                         StoreLinks.shared.open(URL(string: "atelier://viewapp?bundleid=europee.aura.horizon.ios&source=https%3A%2F%2Fryzn-eu.github.io%2Fhubsoft-ios%2Fsource.json")!)
                     }
-                    Button("Sfoglia il catalogo") { tab = .browse }
+                    Button("Sfoglia il catalogo") { showingTools = false; tab = .browse }
                     Link("Apri HubSoft sul web", destination: URL(string: "https://ryzn-eu.github.io/hubsoft-ios/")!)
                 }
                 Section {
@@ -69,7 +97,7 @@ struct HorizonView: View {
                             tab = .library
                         }
                     }.disabled(renewing || !service.renewing.isEmpty || !items.contains { service.canRenew($0) })
-                    Button("Libreria e rinnovo manuale") { tab = .library }
+                    Button("Libreria e rinnovo manuale") { showingTools = false; tab = .library }
                 } header: {
                     Text("Profili di firma")
                 } footer: {
@@ -81,6 +109,48 @@ struct HorizonView: View {
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }.navigationTitle("HubSoft")
+        }
+    }
+}
+
+private struct HorizonStorePage: UIViewRepresentable {
+    let openUpdates: () -> Void
+    private static let store = URL(string: "https://ryzn-eu.github.io/hubsoft-ios/")!
+
+    func makeCoordinator() -> Coordinator { Coordinator(openUpdates: openUpdates) }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let view = WKWebView()
+        view.navigationDelegate = context.coordinator
+        view.load(URLRequest(url: Self.store))
+        return view
+    }
+
+    func updateUIView(_ uiView: WKWebView, context: Context) {}
+
+    @MainActor
+    final class Coordinator: NSObject, WKNavigationDelegate {
+        let openUpdates: () -> Void
+
+        init(openUpdates: @escaping () -> Void) { self.openUpdates = openUpdates }
+
+        func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
+            guard let url = action.request.url else { return .cancel }
+            switch url.absoluteString {
+            case "hubsoftengine://aura":
+                StoreLinks.shared.open(URL(string: "atelier://viewapp?bundleid=europee.aura.horizon.ios&source=https%3A%2F%2Fryzn-eu.github.io%2Fhubsoft-ios%2Fsource.json")!)
+            case "hubsoftengine://dashboard", "hubsoftengine://updates":
+                openUpdates()
+            default:
+                if url.scheme == "https" && url.host == HorizonStorePage.store.host
+                    && url.path.hasPrefix(HorizonStorePage.store.path) && url.lastPathComponent != "setup.html" {
+                    return .allow
+                }
+                if action.navigationType == .linkActivated && url.scheme == "https" {
+                    await UIApplication.shared.open(url)
+                }
+            }
+            return .cancel
         }
     }
 }
