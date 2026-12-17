@@ -2,8 +2,8 @@
   const flow = document.getElementById('guided-install');
   if (!flow) return;
 
-  const bootstrap = 'https://ryzn-eu.github.io/hubsoft-ios/assets/hubsoft-engine-start.py?v=7f3bfe63c111';
-  const sha256 = '7f3bfe63c1119bdbf9c4e429b40f2918ed5656153bab2039b6b87ad19d6496bb';
+  const bootstrap = 'https://ryzn-eu.github.io/hubsoft-ios/assets/hubsoft-engine-start.py?v=bcd4c445e50b';
+  const sha256 = 'bcd4c445e50b6b1e642dd1adbb0877b44acbb9829edb982452ea640c55bc197b';
   function sideloader() {
     // a-Shell's URL handler is a command launcher. Use one Python invocation
     // without relying on shell pipelines, expansion or optional utilities.
