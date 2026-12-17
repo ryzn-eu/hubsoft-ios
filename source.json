@@ -29,17 +29,17 @@
       "name": "HubSoft Engine",
       "bundleIdentifier": "io.github.ryzn-eu.hubsoft.engine",
       "developerName": "Horizon",
-      "localizedDescription": "Versione sperimentale di HubSoft Engine basata su Atelier. Richiede firma e configurazione iniziale.",
+      "localizedDescription": "Guida su iPhone con codice in Picture in Picture e Dynamic Island. L’abbinamento sul telefono richiede iOS 27 o successivo.",
       "iconURL": "https://ryzn-eu.github.io/hubsoft-ios/assets/horizon-512.png",
       "versions": [
         {
           "version": "0.1.0",
-          "buildVersion": "3",
+          "buildVersion": "7",
           "marketingVersion": "0.1.0-alpha",
-          "date": "2026-12-16T20:27:43Z",
-          "downloadURL": "https://github.com/ryzn-eu/hubsoft-ios/releases/download/engine-0.1.0-b3/HubSoftEngine.ipa",
-          "size": 13857971,
-          "sha256": "9336a1df49d6d55527e0edc0b66babba762f9099f903312aa83f18964f8f5b33",
+          "date": "2026-12-17T19:25:19Z",
+          "downloadURL": "https://github.com/ryzn-eu/hubsoft-ios/releases/download/engine-0.1.0-b7/HubSoftEngine.ipa",
+          "size": 13792828,
+          "sha256": "a6b06b39778f9db2431d0bb1004924356d2dad50641fd3f9d991f9fd337eb665",
           "minOSVersion": "17.0"
         }
       ],

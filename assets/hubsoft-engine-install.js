@@ -2,8 +2,8 @@
   const flow = document.getElementById('guided-install');
   if (!flow) return;
 
-  const bootstrap = 'https://ryzn-eu.github.io/hubsoft-ios/assets/hubsoft-engine-start.py?v=d60596336d4b';
-  const sha256 = 'd60596336d4b0a0a616d9248aea9685c4a6251c979777b162eeed5e4377684e2';
+  const bootstrap = 'https://ryzn-eu.github.io/hubsoft-ios/assets/hubsoft-engine-start.py?v=f52d9d098348';
+  const sha256 = 'f52d9d0983488c77d277807494ee62f26a7a7fc290a329cfdbed88e1069655bf';
   function sideloader() {
     // a-Shell's URL handler is a command launcher. Use one Python invocation
     // without relying on shell pipelines, expansion or optional utilities.
@@ -25,129 +25,194 @@
   }
 
   const profile = 'https://raw.githubusercontent.com/iamgasgass/iLoaderX/1236fedb15ee771a4fc2ba7158f3c0cf63f81e10/site/Loopback.yaml';
+  const $ = id => document.getElementById(id);
   const steps = [
     {
-      title: 'Installa il componente di connessione',
-      help: 'HubSoft apre Clash Mi nell’App Store. Tocca Ottieni e torna qui al termine.',
-      label: 'Installa Horizon Engine',
-      guide: 'clash',
-      url: 'https://apps.apple.com/it/app/id6744321968',
+      title:'Scarica Clash Mi', help:'Questa app gratuita collega Engine al tuo iPhone.',
+      label:'Apri App Store', guide:'clash', url:'https://apps.apple.com/it/app/id6744321968',
+      detail:'È l’app gratuita che collega Engine al tuo iPhone. Se vedi «Apri», l’app è già installata.',
+      skip:'Ho già Clash Mi',
     },
     {
-      title: 'Attiva la connessione locale',
-      help: 'HubSoft passa il profilo Loopback a Clash Mi. Tocca Aggiungi, attiva la connessione e autorizza iOS. Poi torna qui.',
-      label: 'Apri il profilo in Clash Mi',
-      guide: 'vpn',
-      url: 'clashmi://install-config?url=' + encodeURIComponent(profile) + '&name=Loopback&overwrite=false',
+      title:'Attiva Loopback', help:'Consenti la VPN di Clash Mi se iOS lo chiede. Poi torna qui.',
+      label:'Apri Clash Mi', guide:'vpn', url:'clashmi://install-config?url=' + encodeURIComponent(profile) + '&name=Loopback&overwrite=false',
+      detail:'Se manca Loopback, in Clash Mi tocca + e scegli di aggiungere un profilo da link. Copia l’indirizzo qui sotto. Verifica il profilo prima di accettare.',
+      returned:['Sei connesso?', 'Continua solo se Clash Mi mostra «Connesso».', 'Sì, continua'],
+      skip:'Loopback è già connesso',
     },
     {
-      title: 'Installa il componente di firma',
-      help: 'HubSoft apre a-Shell nell’App Store. Tocca Ottieni e torna qui al termine.',
-      label: 'Apri App Store',
-      guide: 'shell',
-      url: 'https://apps.apple.com/it/app/id1473805438',
+      title:'Scarica a-Shell', help:'Questa app gratuita avvia la firma sull’iPhone.',
+      label:'Apri App Store', guide:'shell', url:'https://apps.apple.com/it/app/id1473805438',
+      detail:'a-Shell esegue il programma di firma siboot X sull’iPhone. Se vedi «Apri», è già installata.',
+      skip:'Ho già a-Shell',
     },
     {
-      title: 'Installa Horizon Engine',
-      help: 'HubSoft apre il sideloader, scarica l’IPA e verifica l’impronta. Tocca Start pairing e lascia aperto il riquadro Picture in Picture. Nelle Impostazioni conferma «Abbina con siboot X» quando compare.',
-      label: 'Avvia il sideloader',
-      guide: 'pair',
-      url: sideloader(),
+      title:'Installa Engine', help:'a-Shell avvierà siboot X. Consenti l’accesso alla rete locale.',
+      label:'Avvia in a-Shell', guide:'pair', url:sideloader(),
+      detail:'HubSoft avvia siboot X e verifica il download di Engine. In Privacy e sicurezza → Modalità sviluppatore tocca «Abbina con siboot X». Se riavvii, conferma Attiva e torna qui. Se vedi la vecchia versione, chiudi a-Shell e riprova. Per aggiornare scegli «Aggiorna Engine» senza eliminare l’app.',
+      skip:'Engine è sulla Home',
+    },
+    {
+      title:'Autorizza il tuo account', help:'In «App sviluppatore» tocca il tuo account e scegli «Autorizza». Conferma solo il tuo profilo.',
+      label:'Apri Impostazioni', guide:'trust', url:'settings-navigation://com.apple.Settings.General/ManagedConfigurationList',
+      detail:'Se iOS non apre la pagina, vai in Impostazioni → Generali → VPN e gestione dispositivo. Se l’account è già autorizzato puoi continuare.',
+      returned:['Account autorizzato?', 'Se hai confermato il tuo profilo, ora puoi aprire Engine.', 'Sì, continua'],
+      skip:'Il mio account è già autorizzato',
+    },
+    {
+      title:'Apri Engine', help:'Nelle Impostazioni scegli «Abbina con Atelier». Il nuovo codice apparirà nel riquadro.',
+      label:'Apri Engine', guide:'engine', url:'hubsoftengine://dashboard',
+      detail:'In Engine apri Configurazione guidata. Se la Dynamic Island mostra un’icona, tienila premuta. Se manca il codice, torna in Engine senza annullare. Per aggiornare dalla vecchia versione riapri a-Shell.',
     },
   ];
-  const title = document.getElementById('install-step-title');
-  const help = document.getElementById('install-step-help');
-  const action = document.getElementById('install-step-action');
-  const connected = document.getElementById('install-vpn-confirm');
-  const profileHelp = document.getElementById('install-profile-help');
-  const video = document.getElementById('install-guide-video');
-  const restartHelp = document.getElementById('install-restart-help');
-  const back = document.getElementById('install-step-back');
-  const storageKey = 'hs.engine.bootstrap.v2';
-  const resumeKey = storageKey + '.launch';
-  const installStep = steps.length - 1;
-  let step = 0;
-  let resuming = false;
-  let waiting = false;
-  let backgrounded = false;
+  const captions = {
+    clash: 'Tocca «Ottieni», poi torna in HubSoft.',
+    vpn: 'Tocca «Aggiungi», poi connetti Loopback.',
+    shell: 'Tocca «Ottieni», poi torna in HubSoft.',
+    pair: 'Tocca «Avvia abbinamento» in a-Shell e lascia aperto il riquadro.',
+    trust: 'Tocca il tuo account, poi scegli «Autorizza».',
+    engine: 'Tocca «Abbina iPhone» e segui il nuovo codice.',
+    update: 'Tocca «Aggiorna Engine». Non eliminare l’app.',
+  };
+  const action = $('install-step-action'), video = $('install-guide-video');
+  const storage = 'hs.engine.bootstrap.v2', launch = storage + '.launch';
+  const save = (key, value) => { try { localStorage.setItem(key, String(value)); } catch {} };
+  const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
+  let step = Number(read(storage)), pending = false, left = false, busy = false;
+  if (!Number.isInteger(step) || !steps[step]) step = 0;
+  let confirm = read(storage+'.confirm') === String(step) && !!steps[step].returned;
+  let resuming = read(launch) === '1';
+  let updating = location.hash === '#aggiorna';
+  if (updating) { step = 3; confirm = false; }
 
-  function render() {
-    const current = steps[step];
-    title.textContent = current.title;
-    help.textContent = current.help;
-    action.textContent = step === installStep && resuming ? 'Riprendi il sideloader' : current.label;
-    action.href = current.url;
-    back.hidden = step === 0;
-    connected.hidden = step !== 1;
-    profileHelp.hidden = step !== 1;
-    restartHelp.hidden = step !== installStep;
-    const guide = './assets/engine-guide-' + current.guide + '.mp4';
-    if (video.getAttribute('src') !== guide) video.src = guide;
-    video.hidden = false;
+  function help(show) {
+    $('help').hidden = !show;
+    $('help-open').setAttribute('aria-expanded', String(show));
+    $('help-open').textContent = show ? 'Chiudi aiuto' : 'Serve aiuto?';
   }
-
-  function showGuide() {
-    video.play().catch(() => {});
+  function notice(message) {
+    $('notice').textContent = message;
+    $('notice').hidden = !message;
+  }
+  function render() {
+    const s = steps[step];
+    const resume = step === 3 && resuming;
+    const [title, body, label] = confirm ? s.returned : updating ?
+      ['Aggiorna Engine', 'Connetti Loopback. In a-Shell tocca «Aggiorna Engine». Usa lo stesso account della prima installazione.', 'Apri a-Shell']
+      : resume ?
+      ['Riprendi l’installazione', 'Dopo il riavvio conferma «Attiva». Se vedi Engine sulla Home, scegli «Engine è installato».', 'Riprendi in a-Shell']
+      : [s.title, s.help, s.label];
+    $('position').textContent = (step + 1) + ' di ' + steps.length;
+    $('progress').value = step + 1;
+    $('install-step-title').textContent = title;
+    $('install-step-help').textContent = body;
+    $('explanation').textContent = s.detail;
+    action.textContent = label;
+    action.href = confirm ? '#continua' : s.url;
+    $('install-step-back').hidden = !step;
+    $('repeat').hidden = !confirm;
+    $('repeat').href = s.url;
+    $('repeat').textContent = 'Riapri · ' + s.label;
+    $('profile-link').hidden = step !== 1;
+    $('skip').hidden = !s.skip || confirm || resume;
+    $('skip').textContent = s.skip || '';
+    $('resume').hidden = step === 3;
+    $('update').hidden = updating;
+    $('installed').hidden = step === 5 || resume;
+    $('trust').hidden = step === 4;
+    $('engine-ready').hidden = !resume;
+    const guide = updating ? 'update' : s.guide;
+    const path = './assets/guide-' + guide + '.mp4#t=0.01';
+    video.setAttribute('aria-label', captions[guide] + ' Mostra la guida in una finestra.');
+    if (video.getAttribute('src') !== path) { video.src = path; video.load(); }
+    video.hidden = !!confirm;
+    $('play-guide').hidden = !!confirm;
+    help(false);
+    notice('');
+  }
+  function move(next, ask = false) {
+    if (!steps[next]) return;
+    if (updating && next !== 3) {
+      updating = false;
+      if (location.hash === '#aggiorna') history.replaceState(null, '', location.pathname + location.search);
+    }
+    step = next;
+    pending = left = busy = false;
+    confirm = ask && !!steps[step].returned;
+    save(storage, step);
+    save(storage + '.confirm', confirm ? step : '');
+    render();
+    window.scrollTo(0,0);
+  }
+  const inPip = () => video.webkitPresentationMode === 'picture-in-picture' || document.pictureInPictureElement === video;
+  async function showGuide() {
     try {
+      video.muted = true;
+      const playback = video.play();
+      playback?.catch(() => {});
+      if (inPip()) return;
       if (video.webkitSupportsPresentationMode?.('picture-in-picture')) {
         video.webkitSetPresentationMode('picture-in-picture');
-      } else if (document.pictureInPictureEnabled) {
-        video.requestPictureInPicture().catch(() => {});
+      } else if (document.pictureInPictureEnabled && video.requestPictureInPicture) {
+        await video.requestPictureInPicture();
+      } else {
+        video.controls = true;
+        notice('Puoi seguire le istruzioni anche qui.');
       }
-    } catch {
-      // Inline controls remain available if iOS declines Picture in Picture.
-    }
+    } catch { video.controls = true; notice('Tocca il video per riaprire la guida.'); }
   }
-
-  function handOffGuide() {
-    // a-Shell owns the pairing PiP once the sideloader opens.
+  function returned() {
+    if (!left || document.hidden) return;
+    left = busy = false;
+    if (!pending) return;
+    pending = false;
+    // Keep a-Shell's own PiP intact. This is only the PWA video.
     video.pause();
-    try {
-      if (video.webkitPresentationMode === 'picture-in-picture') {
-        video.webkitSetPresentationMode('inline');
-      } else if (document.pictureInPictureElement === video) {
-        document.exitPictureInPicture().catch(() => {});
-      }
-    } catch {}
+    if (step === 0 || step === 2) move(step+1);
+    else move(step, !!steps[step].returned);
   }
-
-  function move(index) {
-    step = index;
-    waiting = false;
-    backgrounded = false;
-    try { localStorage.setItem(storageKey, String(step)); } catch {}
-    render();
-  }
-
-  try {
-    const stored = Number(localStorage.getItem(storageKey));
-    if (Number.isInteger(stored) && stored >= 0 && stored < steps.length) step = stored;
-    resuming = localStorage.getItem(resumeKey) === '1';
-  } catch {}
-  render();
-  action.addEventListener('click', () => {
-    if (step === installStep) {
-      handOffGuide();
-      resuming = true;
-      try {
-        localStorage.setItem(storageKey, String(step));
-        localStorage.setItem(resumeKey, '1');
-      } catch {}
-      action.textContent = 'Riprendi il sideloader';
-      return;
+  function depart(event) {
+    if (busy) { event.preventDefault(); return; }
+    if (confirm && event.currentTarget === action) {
+      event.preventDefault(); move(step+1); return;
     }
+    busy = true;
+    setTimeout(() => { busy = false; }, 1200);
+    pending = true;
+    if (step === 3) { resuming = true; save(launch,1); save(storage,step); }
+    if (step === 0 || step === 2) save(storage,step+1);
+    else if (steps[step].returned) save(storage+'.confirm',step);
+    if (step === 4) notice('Se non si apre, vai in Impostazioni → Generali → VPN e gestione dispositivo.');
+    if (step === 5) notice('Se non si apre, tocca Engine dalla Home.');
+    video.hidden = false;
+    // Start from the user's gesture. Leave the actual link navigation to iOS.
     showGuide();
-    if (step === 1) return;
-    waiting = true;
-    // Save the next instruction before iOS leaves the page. A return from
-    // another app is not a signal that App Store or VPN setup succeeded.
-    try { localStorage.setItem(storageKey, String(step + 1)); } catch {}
+  }
+  action.addEventListener('click', depart);
+  $('repeat').addEventListener('click', depart);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) left = true; else returned(); });
+  window.addEventListener('pagehide', () => { left = true; });
+  window.addEventListener('pageshow', returned);
+  $('install-step-back').onclick = () => move(step-1);
+  $('help-open').onclick = () => help($('help').hidden);
+  $('play-guide').onclick = showGuide;
+  $('skip').onclick = () => move(step+1);
+  $('update').onclick = () => { updating = true; move(3); };
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#aggiorna') { updating = true; move(3); }
   });
-  document.addEventListener('visibilitychange', () => {
-    if (!waiting) return;
-    if (document.hidden) backgrounded = true;
-    else if (backgrounded) move(step + 1);
+  $('resume').onclick = () => move(3);
+  $('installed').onclick = () => move(5);
+  $('trust').onclick = $('engine-ready').onclick = () => move(4);
+  video.addEventListener('click', () => { if (!video.controls) showGuide(); });
+  video.addEventListener('keydown', event => {
+    if (!video.controls && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault(); showGuide();
+    }
   });
-  connected.addEventListener('click', event => { event.preventDefault(); move(2); });
-  back.addEventListener('click', event => { event.preventDefault(); move(step - 1); });
+  video.addEventListener('error', () => {
+    video.hidden = true;
+    if (!confirm) notice(captions[updating ? 'update' : steps[step].guide]);
+  });
+  render();
 })();

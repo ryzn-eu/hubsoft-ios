@@ -3,22 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Connessione di Horizon Engine</title>
+<title>Connetti Engine</title>
 <script>if (location.hash !== '#tunnel') location.replace('./');</script>
 <style>
-body{font:16px/1.6 system-ui,sans-serif;background:#071322;color:#f5f8ff;max-width:38rem;margin:3rem auto;padding:0 1.25rem}
-a{color:#9bc8ff}
+body{font:17px/1.5 system-ui,sans-serif;background:#081423;color:#f5f8ff;max-width:28rem;margin:3rem auto;padding:0 1.25rem}
+a{color:#9bc8ff;display:block;padding:14px 0}
+#open{display:block;color:white;text-align:center;background:#216bdd;font-weight:650;border-radius:16px;text-decoration:none}
+li{margin:12px 0}
 </style>
 </head>
 <body>
 <main id="tunnel">
-<h1>Connessione di Horizon Engine</h1>
+<h1>Connetti Engine</h1>
 <ol>
-<li>Collegati al Wi-Fi e attiva un tunnel locale compatibile. Puoi usare LocalDevVPN se è già installato oppure il profilo Loopback di Clash Mi. <a href="https://iamgasgass.github.io/iLoaderX/loopback.html#clashmi">Guida Loopback</a></li>
-<li>In Engine apri «Associazione e connessione» e conferma l’associazione nelle Impostazioni di iOS quando richiesta.</li>
-<li>In «Account Apple e certificati» configura la firma. Torna al pannello Horizon e tocca «Verifica connessione».</li>
+<li>Attiva il Wi-Fi.</li>
+<li>Apri Clash Mi e connetti Loopback.</li>
+<li>Torna in Engine e tocca «Configurazione guidata».</li>
 </ol>
-<a href="hubsoftengine://dashboard">Torna a Horizon Engine</a>
+<a id="open" href="hubsoftengine://dashboard">Apri Engine</a>
+<details><summary>Serve aiuto?</summary>
+<p>Usa una sola VPN alla volta. Se hai già LocalDevVPN puoi usarla al posto di Clash Mi.</p>
+<a href="https://iamgasgass.github.io/iLoaderX/loopback.html#clashmi">Guida a Loopback</a>
+<a href="./">Torna a HubSoft</a></details>
 </main>
 </body>
 </html>
