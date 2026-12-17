@@ -26,8 +26,8 @@ struct HorizonView: View {
                 Section("Horizon • iOS") {
                     Label(RouteASetup.shared.isPaired ? "Dispositivo associato" : "Associazione necessaria",
                           systemImage: RouteASetup.shared.isPaired ? "checkmark.circle.fill" : "iphone")
-                    NavigationLink("Associazione e connessione") { InstallSetupView() }
-                    NavigationLink("Account Apple e certificati") { CertificatesView() }
+                    NavigationLink("Configurazione guidata") { InstallSetupView() }
+                    NavigationLink("Account Apple") { CertificatesView() }
                     LabeledContent("Rete", value: connection)
                     Button(RouteASetup.shared.isCheckingAgain ? "Verifica in corso…" : "Verifica connessione") {
                         Task { await RouteASetup.shared.checkAgain() }
@@ -43,7 +43,7 @@ struct HorizonView: View {
                 }
                 Section {
                     if items.filter({ service.canRenew($0) }).isEmpty {
-                        Text("Nessun profilo personale gestibile. Aggiungi l’account usato per la firma e controlla la libreria.")
+                        Text("Nessun profilo personale gestibile. Usa l’account della prima firma e controlla la libreria.")
                     }
                     ForEach(items) { item in
                         if service.canRenew(item), let profile = item.appProfile, let account = item.appleID {

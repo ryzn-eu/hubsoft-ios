@@ -72,3 +72,6 @@ for k,(start,end) in enumerate(zip(parts,parts[1:])):
     out+=f'\tprivate func horizonLayer{k}(_ items: [LibraryItem]) -> some View {{\n'+decl+prev.replace('\t\t','\t\treturn ',1) if k else '\tprivate func horizonLayer0(_ items: [LibraryItem]) -> some View {\n'+prev+'\t\treturn '
     out+=text[start:end]+'\n\t}\n\n'
 root.write_text(text[:a]+out+'\tvar body: some View { horizonLayer6(items) }'+text[b+4:])
+
+import runpy
+runpy.run_path(str(here / 'guided.py'))

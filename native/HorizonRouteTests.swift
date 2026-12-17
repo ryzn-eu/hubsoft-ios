@@ -11,3 +11,18 @@ final class HorizonRouteTests: XCTestCase {
         }
     }
 }
+
+extension HorizonRouteTests {
+    func testSetupUsesObservedState() {
+        for mask in 0..<32 {
+            let active = mask & 1 != 0, paired = mask & 2 != 0, reachable = mask & 4 != 0
+            let signed = mask & 8 != 0, answered = mask & 16 != 0
+            let step = HorizonStage.next(pairing: active, paired: paired, reachable: reachable, signedIn: signed, answered: answered)
+            XCTAssertEqual(step == .pair, active || !paired)
+            XCTAssertEqual(step == .connection, !active && paired && !reachable)
+            XCTAssertEqual(step == .account, !active && paired && reachable && !signed)
+            XCTAssertEqual(step == .updates, !active && paired && reachable && signed && !answered)
+            XCTAssertEqual(step == .ready, !active && paired && reachable && signed && answered)
+        }
+    }
+}

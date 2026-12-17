@@ -11,3 +11,14 @@ public enum HorizonRoute: Equatable {
         }
     }
 }
+
+public enum HorizonStage: Int, Equatable {
+    case pair = 1, connection, account, updates, ready
+
+    public static func next(pairing: Bool, paired: Bool, reachable: Bool, signedIn: Bool, answered: Bool) -> Self {
+        guard !pairing, paired else { return .pair }
+        guard reachable else { return .connection }
+        guard signedIn else { return .account }
+        return answered ? .ready : .updates
+    }
+}
