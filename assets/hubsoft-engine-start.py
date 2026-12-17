@@ -25,7 +25,7 @@ PRIVACY_SETTINGS = "settings-navigation://com.apple.Settings.PrivacyAndSecurity"
 DEVELOPER_SETTINGS = PRIVACY_SETTINGS + "/DEVELOPER_MODE"
 PROFILE_SETTINGS = "settings-navigation://com.apple.Settings.General/ManagedConfigurationList"
 PROFILE_FALLBACK = "prefs:root=General&path=ManagedConfigurationList"
-DASHBOARD = "hubsoftengine://dashboard"
+DASHBOARD = "hubsoftengine://aura"
 
 
 def pairing_page(page):
@@ -135,7 +135,7 @@ function pairingPopup() {
     if (d.hubsoft) return popup({art: appArt(r.build), title: 'Engine installato',
       body: [h('p', {class:'msg'}, 'In Generali → VPN e gestione dispositivo, tocca il tuo account in App sviluppatore e scegli Autorizza. Conferma solo se riconosci il profilo.'), notes(d.notes)],
       actions: [primary('Autorizza il mio account', () => hsOpen('hubsoft_trust', 'trust'), {icon:'out'}),
-        secondary('Già autorizzato · Apri Engine', () => { stopPip(); hsOpen('hubsoft_engine'); }),
+        secondary('Già autorizzato · Apri Aura in Engine', () => { stopPip(); hsOpen('hubsoft_engine'); }),
         secondary('Chiudi', close)]});
     return popup({art:""")
     patch("const guideAction = g && g.action;", """const guideAction = g && g.action;
@@ -219,7 +219,7 @@ def enable_pairing_settings(web):
             return {"ok": app.open_app(PROFILE_SETTINGS) or app.open_app(PROFILE_FALLBACK),
                     "message": "Impostazioni → Generali → VPN e gestione dispositivo."}
         if kind == "hubsoft_engine" and installed:
-            return {"ok": app.open_app(DASHBOARD), "message": "Apri Engine dalla Home dopo aver autorizzato il tuo profilo."}
+            return {"ok": app.open_app(DASHBOARD), "message": "Apri Engine dalla Home e scegli Aura Music dopo aver autorizzato il profilo."}
         return {"ok": False, "message": "Riapri il passaggio corrente in HubSoft."}
 
     def get_data(package, name):

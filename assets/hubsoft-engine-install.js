@@ -2,8 +2,8 @@
   const flow = document.getElementById('guided-install');
   if (!flow) return;
 
-  const bootstrap = 'https://ryzn-eu.github.io/hubsoft-ios/assets/hubsoft-engine-start.py?v=bcd4c445e50b';
-  const sha256 = 'bcd4c445e50b6b1e642dd1adbb0877b44acbb9829edb982452ea640c55bc197b';
+  const bootstrap = 'https://ryzn-eu.github.io/hubsoft-ios/assets/hubsoft-engine-start.py?v=a2ff7dcc14a7';
+  const sha256 = 'a2ff7dcc14a78df2b762be32b08b8df5af499352c136e69be65d9c2152a33ea9';
   function sideloader() {
     // a-Shell's URL handler is a command launcher. Use one Python invocation
     // without relying on shell pipelines, expansion or optional utilities.
@@ -82,8 +82,8 @@
   if (!Number.isInteger(step) || !steps[step]) step = 0;
   let confirm = read(storage+'.confirm') === String(step) && !!steps[step].returned;
   let resuming = read(launch) === '1';
-  let updating = location.hash === '#aggiorna';
-  if (updating) { step = 3; confirm = false; }
+  let updating = ['#aggiorna', '#aggiorna-firma'].includes(location.hash);
+  if (updating) { step = location.hash === '#aggiorna-firma' ? 3 : 1; confirm = false; }
 
   function help(show) {
     $('help').hidden = !show;
@@ -97,7 +97,7 @@
   function render() {
     const s = steps[step];
     const resume = step === 3 && resuming;
-    const [title, body, label] = confirm ? s.returned : updating ?
+    const [title, body, label] = confirm ? s.returned : updating && step === 3 ?
       ['Aggiorna Engine', 'Connetti Loopback. In a-Shell tocca «Aggiorna Engine». Usa lo stesso account della prima installazione.', 'Apri a-Shell']
       : resume ?
       ['Riprendi l’installazione', 'Dopo il riavvio conferma «Attiva». Se vedi Engine sulla Home, scegli «Engine è installato».', 'Riprendi in a-Shell']
@@ -121,7 +121,7 @@
     $('installed').hidden = step === 5 || resume;
     $('trust').hidden = step === 4;
     $('engine-ready').hidden = !resume;
-    const guide = updating ? 'update' : s.guide;
+    const guide = updating && step === 3 ? 'update' : s.guide;
     const path = './assets/guide-' + guide + '.mp4#t=0.01';
     video.setAttribute('aria-label', captions[guide] + ' Mostra la guida in una finestra.');
     if (video.getAttribute('src') !== path) { video.src = path; video.load(); }
@@ -132,10 +132,11 @@
   }
   function move(next, ask = false) {
     if (!steps[next]) return;
-    if (updating && next !== 3) {
+    if (updating && next !== 1 && next !== 3) {
       updating = false;
-      if (location.hash === '#aggiorna') history.replaceState(null, '', location.pathname + location.search);
+      if (['#aggiorna', '#aggiorna-firma'].includes(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     }
+    if (updating) history.replaceState(null, '', next === 3 ? '#aggiorna-firma' : '#aggiorna');
     step = next;
     pending = left = busy = false;
     confirm = ask && !!steps[step].returned;
@@ -174,7 +175,7 @@
   function depart(event) {
     if (busy) { event.preventDefault(); return; }
     if (confirm && event.currentTarget === action) {
-      event.preventDefault(); move(step+1); return;
+      event.preventDefault(); move(updating && step === 1 ? 3 : step+1); return;
     }
     busy = true;
     setTimeout(() => { busy = false; }, 1200);
@@ -196,10 +197,10 @@
   $('install-step-back').onclick = () => move(step-1);
   $('help-open').onclick = () => help($('help').hidden);
   $('play-guide').onclick = showGuide;
-  $('skip').onclick = () => move(step+1);
-  $('update').onclick = () => { updating = true; move(3); };
+  $('skip').onclick = () => move(updating && step === 1 ? 3 : step+1);
+  $('update').onclick = () => { updating = true; move(1); };
   window.addEventListener('hashchange', () => {
-    if (location.hash === '#aggiorna') { updating = true; move(3); }
+    if (location.hash === '#aggiorna') { updating = true; move(1); }
   });
   $('resume').onclick = () => move(3);
   $('installed').onclick = () => move(4);
