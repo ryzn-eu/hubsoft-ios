@@ -15,9 +15,9 @@ RUNTIME = (
     "639de7df5e3c0e98b9e3c9d96edfeaeff3c06448500d8e5ee359e6d639c748ff",
 )
 ENGINE = (
-    "https://github.com/ryzn-eu/hubsoft-ios/releases/download/engine-0.1.0-b7/HubSoftEngine.ipa",
-    13792828,
-    "a6b06b39778f9db2431d0bb1004924356d2dad50641fd3f9d991f9fd337eb665",
+    "https://github.com/ryzn-eu/hubsoft-ios/releases/download/engine-0.1.0-b9/HubSoftEngine.ipa",
+    13792705,
+    "dc2b3134175f4996163cea3cda61a5f19a9fdba4cebaa72d60dd08cb8f80880c",
 )
 ENGINE_ID = "io.github.ryzn-eu.hubsoft.engine"
 BLOCK = 1024 * 1024

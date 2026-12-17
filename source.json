@@ -43,6 +43,16 @@
       "versions": [
         {
           "version": "0.1.0",
+          "buildVersion": "9",
+          "marketingVersion": "0.1.0-alpha",
+          "date": "2026-12-17T23:09:23Z",
+          "downloadURL": "https://github.com/ryzn-eu/hubsoft-ios/releases/download/engine-0.1.0-b9/HubSoftEngine.ipa",
+          "size": 13792705,
+          "sha256": "dc2b3134175f4996163cea3cda61a5f19a9fdba4cebaa72d60dd08cb8f80880c",
+          "minOSVersion": "17.0"
+        },
+        {
+          "version": "0.1.0",
           "buildVersion": "7",
           "marketingVersion": "0.1.0-alpha",
           "date": "2026-12-17T19:25:19Z",
