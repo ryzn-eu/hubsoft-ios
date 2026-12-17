@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import sys
 from tempfile import NamedTemporaryFile
+from types import SimpleNamespace
 from urllib.request import urlopen
 
 UPSTREAM = "https://raw.githubusercontent.com/iamgasgass/sibootX/cbba27d6996bd9e877c83a57b274adc85962eb2d"
@@ -20,6 +21,75 @@ ENGINE = (
 )
 ENGINE_ID = "io.github.ryzn-eu.hubsoft.engine"
 BLOCK = 1024 * 1024
+PRIVACY_SETTINGS = "App-prefs:root=Privacy"
+
+
+def pairing_page(page):
+    script = """
+let hubsoftOpenSettings = false;
+async function openHubSoftSettings() {
+  hubsoftOpenSettings = false;
+  const result = await act('hubsoft_pairing_settings', {}, true);
+  if (!result.ok) {
+    toast(result.message || 'Apri Impostazioni › Privacy e sicurezza › Modalità sviluppatore.', true);
+  }
+}
+"""
+    page = page.replace("function pairingPopup() {", script + """
+function pairingPopup() {
+  if (hubsoftOpenSettings && !document.hidden && inPip()) {
+    hubsoftOpenSettings = false;
+    queueMicrotask(openHubSoftSettings);
+  }
+  const settings = !S.pairing.code && inPip() &&
+    secondary('Apri Impostazioni', openHubSoftSettings, {icon: 'out'});
+""")
+    page = page.replace(
+        "S.pairing, S.run.running, S.run.status, S.task && S.task.status",
+        "S.pairing, S.run.running, S.run.status, S.task && S.task.status, inPip(), offerPip()",
+    )
+    page = page.replace(
+        "if (q.kind === 'pairing') startPip('pair'); answer(q.id, true);",
+        "if (q.kind === 'pairing') { hubsoftOpenSettings = true; startPip('pair'); } answer(q.id, true);",
+    )
+    page = page.replace(
+        "actions: [show, secondary('Cancel', () => { stopPip();",
+        "actions: [settings, show, secondary('Cancel', () => { hubsoftOpenSettings = false; stopPip();",
+    )
+    page = page.replace(
+        "'Open Settings › Privacy & Security › Developer Mode.', 'Tap Pair with siboot X at the bottom.',",
+        "'Apri Impostazioni › Privacy e sicurezza › Modalità sviluppatore.', "
+        "'Scorri in fondo e tocca «Abbina con siboot X». Tieni aperto il riquadro Picture in Picture.',",
+    )
+    page = page.replace(
+        "'No Pair with siboot X? Go back from Developer Mode and open it again.'",
+        "'Se «Abbina con siboot X» manca, lascia aperto il riquadro, esci da Modalità sviluppatore e rientra.'",
+    )
+    return page
+
+
+def enable_pairing_settings(web):
+    original_action, original_resources = web.action, web.pkgutil
+
+    def action(app, request, session):
+        if request.get("action") != "hubsoft_pairing_settings":
+            return original_action(app, request, session)
+        with app.lock:
+            pairing = app.i.get("pairing")
+            waiting = pairing is not None and not pairing.get("code")
+        if not waiting:
+            return {"ok": False, "message": "Avvia prima l’associazione in a-Shell."}
+        return {"ok": app.open_app(PRIVACY_SETTINGS) or app.open_app("App-prefs:")}
+
+    def get_data(package, name):
+        data = original_resources.get_data(package, name)
+        if name == "web.html":
+            return pairing_page(data.decode("utf-8")).encode("utf-8")
+        return data
+
+    web.action = action
+    web.pkgutil = SimpleNamespace(get_data=get_data)
+    return original_action, original_resources
 
 
 def verify(path, size, digest):
@@ -65,7 +135,7 @@ def run(folder):
     os.environ["SIBOOTX_HOME"] = str(folder / "sideloader")
     os.environ["SIBOOTX_BASE"] = UPSTREAM
     sys.path.insert(0, str(runtime))
-    from sibootx import app as upstream, install, main
+    from sibootx import app as upstream, install, main, web
 
     engine = next((entry for entry in install.installed() if entry.original_id == ENGINE_ID), None)
     if engine is not None:
@@ -88,6 +158,12 @@ def run(folder):
             self.set_custom(str(ipa))
             prepared = self
 
+        def developer_mode(self, turn_on):
+            message = super().developer_mode(turn_on)
+            if not turn_on:
+                self.open_app(PRIVACY_SETTINGS)
+            return message
+
     def show_install(url):
         nonlocal prepared
         show_page(url)
@@ -99,12 +175,14 @@ def run(folder):
     main.first_start = lambda: None
     main.show_page = show_install
     upstream.App = HubSoftApp
+    original_action, original_resources = enable_pairing_settings(web)
     try:
         return main.main([])
     finally:
         main.first_start = first_start
         main.show_page = show_page
         upstream.App = app_class
+        web.action, web.pkgutil = original_action, original_resources
 
 
 def main():

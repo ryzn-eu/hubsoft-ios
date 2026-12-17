@@ -1,5 +1,5 @@
 // Static shell only; never cache authentication, Firebase DB, arbitrary IPA, or account data.
-const CACHE='hubsoft-horizon-shell-2026-12-16-v12';
+const CACHE='hubsoft-horizon-shell-2026-12-16-v13';
 const BASE=new URL('./',self.registration.scope);
 const SHELL=['./','./index.html','./manifest.webmanifest','./ios-setup.html','./assets/hubsoft-engine-install.js','./assets/horizon-logo.png','./assets/horizon-180.png','./assets/horizon-192.png','./assets/horizon-512.png'];
 const resources=new Set(SHELL.map(p=>new URL(p,BASE).href));

@@ -2,8 +2,8 @@
   const flow = document.getElementById('guided-install');
   if (!flow) return;
 
-  const bootstrap = 'https://ryzn-eu.github.io/hubsoft-ios/assets/hubsoft-engine-start.py';
-  const sha256 = '756b5aef008b10d34d5bdb450b00933e62f40bf6701b3c3832c537b10a35b9b1';
+  const bootstrap = 'https://ryzn-eu.github.io/hubsoft-ios/assets/hubsoft-engine-start.py?v=67ded95c4bfe';
+  const sha256 = '67ded95c4bfe529b4c968a7db8ccffeefeeb61b8bb5ef22d4934769822f4afd7';
   function sideloader() {
     // a-Shell's URL handler is a command launcher. Use one Python invocation
     // without relying on shell pipelines, expansion or optional utilities.
@@ -46,7 +46,7 @@
     },
     {
       title: 'Installa Horizon Engine',
-      help: 'HubSoft apre il sideloader, scarica l’IPA e verifica l’impronta. Tieni aperto a-Shell e conferma l’associazione e la firma quando richieste.',
+      help: 'HubSoft apre il sideloader, scarica l’IPA e verifica l’impronta. Tocca Start pairing e lascia aperto il riquadro Picture in Picture. Nelle Impostazioni conferma «Abbina con siboot X» quando compare.',
       label: 'Avvia il sideloader',
       url: sideloader(),
     },
