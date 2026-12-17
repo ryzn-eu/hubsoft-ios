@@ -18,6 +18,8 @@ a:focus-visible{outline:3px solid #fff;outline-offset:4px}
 p{color:#c6d6ee}
 [hidden]{display:none!important}
 #install-step-back{background:none;color:#b9daff;font-weight:400;padding:.6rem}
+#install-guide-video{display:block;width:min(100%,19rem);aspect-ratio:16/9;margin:1rem auto;border-radius:.9rem;background:#122740}
+#install-restart-help{font-size:.92rem}
 </style>
 </head>
 <body>
@@ -27,6 +29,8 @@ p{color:#c6d6ee}
 <div id="guided-install">
 <h2 id="install-step-title" aria-live="polite"></h2>
 <p id="install-step-help"></p>
+<video id="install-guide-video" aria-label="Guida video del passaggio corrente" playsinline muted loop controls preload="auto" hidden></video>
+<p id="install-restart-help" hidden>Attivare Modalità sviluppatore riavvia l’iPhone. Dopo lo sblocco conferma «Attiva», riapri HubSoft e tocca «Riprendi il sideloader». La guida ricorda questo passaggio.</p>
 <a id="install-step-action" href="https://apps.apple.com/it/app/id6744321968">Installa Horizon Engine</a>
 <details id="install-profile-help" hidden>
 <summary>Loopback non compare o iOS non chiede il permesso</summary>

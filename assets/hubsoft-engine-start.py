@@ -65,6 +65,11 @@ function pairingPopup() {
         "'No Pair with siboot X? Go back from Developer Mode and open it again.'",
         "'Se «Abbina con siboot X» manca, lascia aperto il riquadro, esci da Modalità sviluppatore e rientra.'",
     )
+    page = page.replace(
+        "'Still nothing: restart the iPhone, then pair again.'",
+        "'Se attivi Modalità sviluppatore, l’iPhone si riavvia. Dopo lo sblocco conferma «Attiva», "
+        "riapri HubSoft e tocca «Riprendi il sideloader».'",
+    )
     return page
 
 
