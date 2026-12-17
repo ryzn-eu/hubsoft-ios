@@ -17,16 +17,19 @@ struct InstallSetupView: View {
     @State private var refreshed = false
     @State private var confirmRemoval = false
     @State private var showLog = false
+    @State private var help = false
 
     private var stage: HorizonStage {
         .next(pairing: pairing.isActive, paired: setup.isPaired,
               reachable: refreshed && setup.isSetUp && setup.network == .ready && setup.developerMode != false,
-              signedIn: certificates.defaultAppleID != nil, answered: answered || automatic)
+              signedIn: certificates.defaultAppleID != nil && certificates.signIn?.isShown != true, answered: answered || automatic)
     }
 
     private var frame: HorizonGuide.Frame {
         switch stage {
-        case .pair: return .pairing
+        case .pair:
+            if pairing.isActive { return .pairing }
+            return .init(label: "1 DI 5  /  ENGINE", heading: "Abbina l’iPhone", detail: "Il codice apparirà qui")
         case .connection:
             if setup.developerMode == false {
                 return .init(label: "PRIVACY E SICUREZZA", heading: "Modalità sviluppatore", detail: "Attiva, riavvia e conferma su iPhone")
@@ -51,10 +54,10 @@ struct InstallSetupView: View {
                 case .form: break
                 }
             }
-            return .init(label: "FIRMA PERSONALE", heading: "Account Apple", detail: "Usa lo stesso account scelto in a-Shell")
+            return .init(label: "3 DI 5  /  ENGINE", heading: "Accedi con Apple ID", detail: "Usa lo stesso account di a-Shell")
         case .updates:
-            return .init(label: "HORIZON  /  AGGIORNAMENTI", heading: "Scegli gli aggiornamenti", detail: "Il rinnovo dei profili è indipendente")
-        case .ready: return .init(label: "HORIZON  /  CATALOGO", heading: "Apri Aura Music", detail: "Verifica la fonte Horizon HubSoft e conferma Installa")
+            return .init(label: "4 DI 5  /  ENGINE", heading: "Aggiornamenti", detail: "Vuoi installarli in automatico?")
+        case .ready: return .init(label: "5 DI 5  /  ENGINE", heading: "Tutto pronto", detail: "Apri Aura Music e tocca «Installa»")
         }
     }
 
@@ -64,7 +67,8 @@ struct InstallSetupView: View {
                 ProgressView(value: Double(stage.rawValue), total: 5)
                 HorizonGuidePreview(guide: guide)
                     .aspectRatio(16/9, contentMode: .fit)
-                    .accessibilityHidden(true)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(frame.heading + ". " + frame.detail)
                 if !guide.warning.isEmpty { Text(guide.warning).font(.footnote).foregroundStyle(.orange) }
                 switch stage {
                 case .pair: pairingStep
@@ -73,23 +77,27 @@ struct InstallSetupView: View {
                 case .updates: updatesStep
                 case .ready: readyStep
                 }
-                if !guide.floating {
-                    Button("Mostra guida in PiP") { guide.start() }
-                }
-                if setup.isPaired && !pairing.isActive {
-                    DisclosureGroup("Gestisci associazione") {
-                        Button("Abbina di nuovo con Atelier") { guide.beginPairing() }
-                            .disabled(!PhonePairing.isSupported)
-                        Button("Rimuovi associazione", role: .destructive) { confirmRemoval = true }
-                            .confirmationDialog("Disattivare l’associazione e i rinnovi su questo iPhone?", isPresented: $confirmRemoval, titleVisibility: .visible) {
-                                Button("Rimuovi", role: .destructive) { setup.removeSetup() }
+                DisclosureGroup("Serve aiuto?", isExpanded: $help) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        if !guide.floating && !pairing.isActive {
+                            Button("Mostra il riquadro") { guide.start() }
+                        }
+                        Text("Il riquadro si può spostare. Se hai la Dynamic Island, tienila premuta per vedere la guida durante l’abbinamento. Se non vedi il codice, torna qui senza annullare.")
+                        Text("Se le Impostazioni non si aprono, vai in Privacy e sicurezza → Modalità sviluppatore. Scorri in fondo, tocca «Abbina con Atelier» e segui le richieste di iOS.")
+                        if setup.isPaired && !pairing.isActive {
+                            Button("Abbina di nuovo") { guide.beginPairing() }
+                                .disabled(!PhonePairing.isSupported)
+                            Button("Rimuovi associazione", role: .destructive) { confirmRemoval = true }
+                                .confirmationDialog("Disattivare l’associazione e i rinnovi su questo iPhone?", isPresented: $confirmRemoval, titleVisibility: .visible) {
+                                    Button("Rimuovi", role: .destructive) { setup.removeSetup() }
+                                }
+                        }
+                        if !pairing.log.isEmpty {
+                            DisclosureGroup("Registro di associazione", isExpanded: $showLog) {
+                                Text(pairing.log.joined(separator: "\n")).font(.caption.monospaced()).textSelection(.enabled)
                             }
-                    }
-                }
-                if !pairing.log.isEmpty {
-                    DisclosureGroup("Registro di associazione", isExpanded: $showLog) {
-                        Text(pairing.log.joined(separator: "\n")).font(.caption.monospaced()).textSelection(.enabled)
-                    }
+                        }
+                    }.font(.subheadline).padding(.top, 12)
                 }
             }.padding().frame(maxWidth: 520).frame(maxWidth: .infinity)
         }
@@ -103,11 +111,15 @@ struct InstallSetupView: View {
             }
         }
         .task { await setup.refresh(); refreshed = true; await setup.watchNetwork() }
+        .onChange(of: stage) { help = false }
         .onChange(of: frame, initial: true) { _, next in
-            if !pairing.isActive && phase == .active { guide.display(next) }
+            if !pairing.isActive && phase == .active { show(next) }
         }
         .onChange(of: phase) { _, state in
-            if state == .active { if !pairing.isActive { guide.display(frame) }; Task { await setup.refresh() } }
+            if state == .active {
+                if !pairing.isActive { show(frame) }
+                Task { await setup.refresh() }
+            }
         }
         .onChange(of: pairing.status, initial: true) { _, state in
             if pairing.isActive {
@@ -121,15 +133,23 @@ struct InstallSetupView: View {
             if phase == .active {
                 if pairing.guide === guide && pairing.isActive { pairing.cancel() }
                 guide.finish()
+                SetupLiveActivity.shared.state = nil
             }
         }
     }
 
+    private func show(_ next: HorizonGuide.Frame) {
+        guide.display(next)
+        guard stage == .connection, refreshed else {
+            SetupLiveActivity.shared.state = nil
+            return
+        }
+        SetupLiveActivity.shared.state = .init(title: "Engine", symbol: "wifi", tint: .blue,
+            status: "2 di 5", headline: next.heading, detail: next.detail, progress: 0.4, compact: "2/5")
+    }
+
     @ViewBuilder private var pairingStep: some View {
-        Text("1 · Abbina questo iPhone").font(.title2.bold())
-        Text("Engine si presenta a iOS come «Atelier». Il codice viene generato qui dopo il tocco su «Abbina con Atelier». Non serve un computer.")
         if PhonePairing.isSupported {
-            Text("Impostazioni → Privacy e sicurezza → Modalità sviluppatore → Abbina con Atelier. Se iOS chiede prima il codice di sblocco, inseriscilo solo nelle Impostazioni.")
             switch pairing.status {
             case .idle, .paired, .failed:
                 if case .failed(let reason) = pairing.status {
@@ -137,17 +157,22 @@ struct InstallSetupView: View {
                     Text("Controlla Wi-Fi e accesso alla rete locale per Engine, poi riprova.")
                     Button("Permessi di Engine") { setup.openOwnSettings() }
                 }
-                action("Avvia abbinamento e apri Impostazioni") { guide.beginPairing() }
+                Text("Si apriranno le Impostazioni. Tocca «Abbina con Atelier» e tieni aperto il riquadro.")
+                action("Abbina iPhone") {
+                    SetupLiveActivity.shared.state = nil
+                    guide.beginPairing()
+                }
             case .starting: ProgressView("Consenti l’accesso alla rete locale…")
             case .ready, .enterCode:
                 if case .enterCode(let code) = pairing.status {
                     Text(code).font(.largeTitle.monospacedDigit().bold()).privacySensitive()
                     Text("Digita questo codice in Impostazioni. Non condividerlo.")
                 } else {
-                    Text("Se Atelier non compare, esci da Modalità sviluppatore e rientra. Mantieni aperto il riquadro.")
+                    Text("Privacy e sicurezza → Modalità sviluppatore → Abbina con Atelier.")
                 }
                 action("Apri Modalità sviluppatore") { guide.open(.developer) }
             }
+            if pairing.isActive && !guide.floating { Button("Mostra il codice nel riquadro") { guide.start() } }
             if pairing.isActive { Button("Annulla abbinamento", role: .cancel) { pairing.cancel() } }
         } else {
             Text("L’associazione direttamente su iPhone richiede iOS 27 o successivo.")
@@ -155,13 +180,13 @@ struct InstallSetupView: View {
     }
 
     @ViewBuilder private var connectionStep: some View {
-        Text("2 · Verifica la connessione").font(.title2.bold())
+        Text("2 di 5 · Connessione").font(.headline)
         if !refreshed || setup.isCheckingAgain { ProgressView("Verifica del servizio iOS…") }
         else if setup.developerMode == false {
             Text("Apri Privacy e sicurezza → Modalità sviluppatore. Attivala, riavvia e conferma. Poi riapri Engine.")
             action("Apri Modalità sviluppatore") { guide.open(.developer) }
         } else {
-            Text("Collegati al Wi-Fi. In Clash Mi attiva Loopback e torna qui. Se usi già LocalDevVPN puoi connetterla al posto di Clash Mi.")
+            Text("Attiva il Wi-Fi e connetti Loopback in Clash Mi. Poi torna qui.")
             action("Apri Clash Mi") { guide.open(.tunnel) }
             if setup.serviceFix == .allowLocalNetwork {
                 Button("Consenti rete locale in Impostazioni") { setup.openOwnSettings() }
@@ -174,8 +199,7 @@ struct InstallSetupView: View {
     }
 
     @ViewBuilder private var accountStep: some View {
-        Text("3 · Firma con il tuo account Apple").font(.title2.bold())
-        Text("Usa l’account della prima installazione. Un eventuale codice di verifica Apple è diverso dal codice di Atelier e non viene mostrato in PiP.")
+        Text("Se Apple chiede un codice, usa quello inviato al tuo dispositivo fidato.")
         if !certificates.appleIDs.isEmpty {
             NavigationLink("Seleziona un account per le installazioni") { CertificatesView() }
         }
@@ -183,16 +207,14 @@ struct InstallSetupView: View {
     }
 
     @ViewBuilder private var updatesStep: some View {
-        Text("4 · Aggiornamenti").font(.title2.bold())
-        Text("Vuoi installare automaticamente le nuove versioni delle app? Per impostazione iniziale servono alimentazione, Wi-Fi e tunnel attivo. iOS decide quando eseguire il lavoro in background.")
-        Text("Engine tenta comunque di rinnovare i profili personali prima della scadenza. Verifica la data nel pannello Horizon.")
+        Text("Per gli aggiornamenti, metti l’iPhone in carica e lascia attivi Wi-Fi e Loopback.")
+        Text("Engine prova a rinnovare la firma anche se scegli «Non ora».")
         action("Attiva aggiornamenti automatici") { AutoUpdates.setEnabled(true); answered = true }
         Button("Non ora") { answered = true }
     }
 
     @ViewBuilder private var readyStep: some View {
-        Text("5 · Pronto per installare").font(.title2.bold())
-        Text("Apri Aura Music, verifica la fonte Horizon HubSoft e conferma l’installazione. Controlla la scadenza nella Libreria dopo la firma.")
+        Text("Verifica che la fonte sia Horizon HubSoft. Ritrovi le scadenze in Libreria.")
         if welcome {
             action("Apri Aura Music") {
                 Welcome.shared.close()

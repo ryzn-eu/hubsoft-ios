@@ -66,8 +66,8 @@ final class HorizonGuide: NSObject, ObservableObject, AVPictureInPictureControll
         let heading: String
         let detail: String
         var pin = false
-        static let pairing = Frame(label: "HORIZON  /  ASSOCIAZIONE", heading: "Privacy e sicurezza", detail: "Modalità sviluppatore → Abbina con Atelier")
-        static let trust = Frame(label: "IMPOSTAZIONI  /  GENERALI", heading: "VPN e gestione dispositivo", detail: "App sviluppatore → il tuo account → Autorizza")
+        static let pairing = Frame(label: "PRIVACY E SICUREZZA", heading: "Modalità sviluppatore", detail: "Tocca «Abbina con Atelier»")
+        static let trust = Frame(label: "GENERALI  /  VPN E GESTIONE DISPOSITIVO", heading: "Tocca il tuo account", detail: "Poi scegli «Autorizza»")
         static let tunnel = Frame(label: "CONNESSIONE  /  WI-FI", heading: "Apri Clash Mi", detail: "Seleziona Loopback, connetti e torna in Engine")
     }
 
@@ -114,7 +114,7 @@ final class HorizonGuide: NSObject, ObservableObject, AVPictureInPictureControll
     func changed(_ status: PhonePairing.Status) {
         switch status {
         case .starting:
-            display(.init(label: "HORIZON  /  ATELIER", heading: "Consenti la rete locale", detail: "Attendi la richiesta di associazione"))
+            display(.init(label: "ACCESSO ALLA RETE LOCALE", heading: "Tocca «Consenti»", detail: "Poi attendi qualche secondo"))
         case .ready:
             display(.pairing)
             if armed {
@@ -123,7 +123,7 @@ final class HorizonGuide: NSObject, ObservableObject, AVPictureInPictureControll
             }
         case .enterCode(let code):
             armed = false
-            display(.init(label: "ATELIER  /  CODICE DI ABBINAMENTO", heading: code, detail: "Digita in Impostazioni su questo iPhone", pin: true))
+            display(.init(label: "CODICE ATELIER", heading: code, detail: "Digita queste 6 cifre", pin: true))
         case .paired:
             armed = false
             navigation?.cancel()
@@ -153,7 +153,7 @@ final class HorizonGuide: NSObject, ObservableObject, AVPictureInPictureControll
         wantsPiP = true
         ticker?.cancel()
         draw()
-        let requested = controller.isPictureInPicturePossible
+        let requested = controller.isPictureInPicturePossible && UIApplication.shared.applicationState == .active
         if requested { controller.startPictureInPicture() }
         ticker = Task { [weak self] in
             var asked = requested
@@ -162,7 +162,7 @@ final class HorizonGuide: NSObject, ObservableObject, AVPictureInPictureControll
                 try? await Task.sleep(for: .milliseconds(200))
                 guard !Task.isCancelled, let self, self.wantsPiP else { return }
                 self.draw()
-                if self.floating { continue }
+                if self.floating || UIApplication.shared.applicationState == .inactive { continue }
                 attempts += 1
                 if !asked, controller.isPictureInPicturePossible, UIApplication.shared.applicationState == .active {
                     asked = true
@@ -187,7 +187,6 @@ final class HorizonGuide: NSObject, ObservableObject, AVPictureInPictureControll
                 try? await Task.sleep(for: .milliseconds(100))
             }
             guard !Task.isCancelled, let self, UIApplication.shared.applicationState == .active else { return }
-            
             if !(await target.open()), !Task.isCancelled {
                 self.warning = "iOS non ha aperto la schermata. Segui il percorso indicato nel riquadro."
             }
@@ -196,7 +195,7 @@ final class HorizonGuide: NSObject, ObservableObject, AVPictureInPictureControll
 
     private func unavailable() {
         stopPlayer()
-        warning = "PiP non avviato. Torna in Engine per leggere il codice e riprova con «Mostra guida»."
+        warning = "Riquadro non disponibile. Segui le istruzioni qui e torna in Engine per leggere il codice."
     }
 
     private func stopPlayer() {
@@ -267,8 +266,8 @@ final class HorizonGuide: NSObject, ObservableObject, AVPictureInPictureControll
                 }
                 (string as NSString).draw(with: rect, options: options, attributes: attributes, context: nil)
             }
-            text(frame.label, 34, 35, 58, accent)
-            text(frame.heading, frame.pin ? 119 : 60, 106, 154, .white, digits: frame.pin)
+            text(frame.label, 37, 32, 60, accent)
+            text(frame.heading, frame.pin ? 128 : 64, 106, 158, .white, digits: frame.pin)
             text(frame.detail, 44, 282, 130, .white)
         }
         var format: CMVideoFormatDescription?

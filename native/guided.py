@@ -107,3 +107,32 @@ for p in ['RouteA/PhonePairing.swift','RouteA/PairingLiveActivity.swift','../Sha
     for a,b in [('Open Settings › Privacy & Security › Developer Mode and tap Pair with Atelier','Privacy e sicurezza → Modalità sviluppatore → Abbina con Atelier'), ('Settings › Privacy & Security › Developer Mode','Privacy e sicurezza → Modalità sviluppatore'),('then tap Pair with Atelier under Other Devices','Poi tocca Abbina con Atelier'),('Enter this code','Inserisci questo codice'), ('Come back to Atelier','Torna in Engine'),('Tap to return to Atelier','Tocca per tornare in Engine'), ('Go to Settings › Developer Mode','Apri Modalità sviluppatore'),('Enter it in Settings','Inseriscilo nelle Impostazioni')]:
         s = s.replace(a,b)
     file.write_text(s)
+p = '../LiveActivity/PairingActivityWidget.swift'
+change(p, 'Text(state.code ?? "")', 'Text(state.code ?? "").lineLimit(1).minimumScaleFactor(0.65)')
+change(p, 'Text(code)\n', 'Text(code).lineLimit(1).minimumScaleFactor(0.65)\n')
+change(p, 'Text("Paired")', 'Text("Fatto")')
+change(p, 'Getting ready', 'Preparazione')
+change(p, 'Getting the pairing service ready…', 'Preparazione in corso…')
+change(p, 'Pairing this ', 'Abbina ')
+change(p, ' paired"', ' abbinato"')
+change(p, 'Text("Step ', 'Text("Passo ')
+change(p, ' of \\(total)', ' di \\(total)')
+change('RouteA/PairingLiveActivity.swift', 'Pairing code ', 'Codice Atelier ')
+p = 'AppleID/AppleIDSignInView.swift'
+for old, new in [
+    ('"Sign In with Apple ID"', '"Account Apple"'), ('"Sign In"', '"Accedi"'), ('"Sign In Again"', '"Accedi di nuovo"'),
+    ('"Cancel"', '"Annulla"'), ('"Done"', '"Fine"'), ('"Continue"', '"Continua"'),
+    ('"Use for Installs"', '"Usa per le installazioni"'), ('"Signed In"', '"Accesso riuscito"'),
+    ('"A free Apple ID"', '"Account gratuito"'), ('"3 apps at a time"', '"Fino a 3 app insieme"'),
+    ('"10 new apps allowed a week."', '"10 nuovi identificativi a settimana."'),
+    ('"Profiles last 7 days,"', '"La firma dura 7 giorni."'),
+    ('" and Atelier renews them every week, without reinstalling."', '" Engine prova a rinnovarla prima della scadenza."'),
+    ('" Each app’s first install takes one; updates don’t."', '" Le estensioni possono richiederne altri."'),
+    ('" on this \\(ThisDevice.name). A fourth needs one of them deleted first."', '" su questo iPhone."'),
+    ('"Atelier makes a certificate for this \\(ThisDevice.name) with it, then the profiles your apps need."', '"Usa lo stesso account della prima installazione per firmare le app."'),
+    ('"Your password only goes to Apple."', '"La password viene inviata solo ad Apple."'),
+    (' Atelier keeps Apple’s sign-in token instead, in this \\(ThisDevice.name)’s Keychain and never synced, and renews your apps with it every week.', ' Engine conserva nel portachiavi locale il token di accesso per i rinnovi.'),
+    ('A public server vouches for the sign-in.', 'La verifica usa un server pubblico.'),
+    (' Apple wants another device’s word for it, which Atelier gets from an anisette server. It never sees your password.', ' Il server anisette fornisce i dati per la verifica e non riceve la password.'),
+]:
+    change(p, old, new)
