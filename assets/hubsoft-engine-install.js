@@ -125,7 +125,7 @@
     const path = './assets/guide-' + guide + '.mp4#t=0.01';
     video.setAttribute('aria-label', captions[guide] + ' Mostra la guida in una finestra.');
     if (video.getAttribute('src') !== path) { video.src = path; video.load(); }
-    video.hidden = !!confirm;
+    video.hidden = !!confirm && !inPip();
     $('play-guide').hidden = !!confirm;
     help(false);
     notice('');
@@ -166,8 +166,8 @@
     left = busy = false;
     if (!pending) return;
     pending = false;
-    // Keep a-Shell's own PiP intact. This is only the PWA video.
-    video.pause();
+    // Keep the floating guide playing on return until the user moves on.
+    if (!inPip()) video.pause();
     if (step === 0 || step === 2) move(step+1);
     else move(step, !!steps[step].returned);
   }
@@ -202,7 +202,7 @@
     if (location.hash === '#aggiorna') { updating = true; move(3); }
   });
   $('resume').onclick = () => move(3);
-  $('installed').onclick = () => move(5);
+  $('installed').onclick = () => move(4);
   $('trust').onclick = $('engine-ready').onclick = () => move(4);
   video.addEventListener('click', () => { if (!video.controls) showGuide(); });
   video.addEventListener('keydown', event => {
