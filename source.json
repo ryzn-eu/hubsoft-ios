@@ -12,6 +12,15 @@
       "versions": [
         {
           "version": "8.2.6",
+          "buildVersion": "73",
+          "date": "2026-12-17T23:50:12Z",
+          "downloadURL": "https://github.com/ryzn-eu/hubsoft-ios/releases/download/auramusic-8.2.6-73/AuraMusic-8.2.6-73-test.ipa",
+          "size": 272299439,
+          "minOSVersion": "16.0",
+          "sha256": "89076228082055890205726a9e5c12a80cf6aa0054f413c7dba426744801e276"
+        },
+        {
+          "version": "8.2.6",
           "buildVersion": "72",
           "date": "2026-12-17T23:27:32Z",
           "downloadURL": "https://github.com/ryzn-eu/hubsoft-ios/releases/download/auramusic-8.2.6-72/AuraMusic-8.2.6-72-test.ipa",
