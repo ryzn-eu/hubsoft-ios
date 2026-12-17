@@ -1,5 +1,6 @@
 // HubSoft Engine • GPL-3.0-only. Local guidance for iPhone, including models without an Island.
 import AVKit
+import AVFoundation
 import SwiftUI
 import CoreMedia
 import CoreVideo
@@ -56,7 +57,7 @@ private final class GuidePlayback: NSObject, AVPictureInPictureSampleBufferPlayb
     }
     func pictureInPictureControllerIsPlaybackPaused(_ controller: AVPictureInPictureController) -> Bool { false }
     func pictureInPictureController(_ controller: AVPictureInPictureController, didTransitionToRenderSize size: CMVideoDimensions) {}
-    func pictureInPictureController(_ controller: AVPictureInPictureController, skipByInterval interval: CMTime, completionHandler: @escaping () -> Void) { completionHandler() }
+    func pictureInPictureController(_ controller: AVPictureInPictureController, skipByInterval interval: CMTime, completion completionHandler: @escaping @Sendable () -> Void) { completionHandler() }
 }
 
 @MainActor
@@ -218,16 +219,25 @@ final class HorizonGuide: NSObject, ObservableObject, AVPictureInPictureControll
         stopPlayer()
     }
 
-    func pictureInPictureControllerDidStartPictureInPicture(_ controller: AVPictureInPictureController) {
-        guard wantsPiP else { controller.stopPictureInPicture(); return }
-        floating = true
-        warning = ""
+    nonisolated func pictureInPictureControllerDidStartPictureInPicture(_ controller: AVPictureInPictureController) {
+        Task { @MainActor [weak self, weak controller] in
+            guard let self, let controller, self.controller === controller else { return }
+            guard self.wantsPiP else { controller.stopPictureInPicture(); return }
+            self.floating = true
+            self.warning = ""
+        }
     }
-    func pictureInPictureControllerDidStopPictureInPicture(_ controller: AVPictureInPictureController) {
-        if self.controller === controller { stopPlayer() }
+    nonisolated func pictureInPictureControllerDidStopPictureInPicture(_ controller: AVPictureInPictureController) {
+        Task { @MainActor [weak self, weak controller] in
+            guard let self, let controller, self.controller === controller else { return }
+            self.stopPlayer()
+        }
     }
-    func pictureInPictureController(_ controller: AVPictureInPictureController, failedToStartPictureInPictureWithError error: Error) {
-        if self.controller === controller { unavailable() }
+    nonisolated func pictureInPictureController(_ controller: AVPictureInPictureController, failedToStartPictureInPictureWithError error: Error) {
+        Task { @MainActor [weak self, weak controller] in
+            guard let self, let controller, self.controller === controller else { return }
+            self.unavailable()
+        }
     }
 
     private func draw() {
