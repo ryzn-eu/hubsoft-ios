@@ -7,9 +7,18 @@
       "name": "Aura Music",
       "bundleIdentifier": "europee.aura.horizon.ios",
       "developerName": "Horizon",
-      "localizedDescription": "Musica locale, playlist e collegamenti audio per iPhone e iPad.",
+      "localizedDescription": "Cerca musica, crea playlist e ascolta con la nuova home Aura.",
       "iconURL": "https://ryzn-eu.github.io/hubsoft-ios/assets/horizon-512.png",
       "versions": [
+        {
+          "version": "8.2.6",
+          "buildVersion": "71",
+          "date": "2026-12-17T23:00:09Z",
+          "downloadURL": "https://github.com/ryzn-eu/hubsoft-ios/releases/download/auramusic-8.2.6-71/AuraMusic-8.2.6-71-test.ipa",
+          "size": 272276575,
+          "minOSVersion": "16.0",
+          "sha256": "da1e114a8f2a8318ed05d7bdb73514934e07fa1e9cca6d7334b488eac27ebf08"
+        },
         {
           "version": "8.2.6",
           "buildVersion": "68",

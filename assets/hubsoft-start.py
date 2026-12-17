@@ -14,9 +14,9 @@ RUNTIME = (
     "639de7df5e3c0e98b9e3c9d96edfeaeff3c06448500d8e5ee359e6d639c748ff",
 )
 AURA = (
-    "https://github.com/ryzn-eu/hubsoft-ios/releases/download/auramusic-8.2.6-68/AuraMusic.ipa",
-    244884672,
-    "fa62cdec738a66090a24958897737de8ee741334db8067a4a7819ee21457c0ba",
+    "https://github.com/ryzn-eu/hubsoft-ios/releases/download/auramusic-8.2.6-71/AuraMusic-8.2.6-71-test.ipa",
+    272276575,
+    "da1e114a8f2a8318ed05d7bdb73514934e07fa1e9cca6d7334b488eac27ebf08",
 )
 AURA_ID = "europee.aura.horizon.ios"
 BLOCK = 1024 * 1024
