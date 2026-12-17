@@ -43,7 +43,7 @@ jobs:
             sips -z 1024 1024 ../assets/horizon-512.png --out "$f" >/dev/null
           done
           git add -f Atelier/Assets.xcassets/AppIcon.appiconset/*.png
-          git add Atelier/Sources project.yml Packages/AtelierKit
+          git add Atelier/Sources Atelier/Shared Atelier/LiveActivity project.yml Packages/AtelierKit
           git write-tree | xargs -I{} git archive --prefix=HubSoftEngine/ -o ../HubSoftEngine-source.zip {}
           cd ..
           zip -qr HubSoftEngine-source.zip native .github/workflows/engine.yml assets/horizon-512.png
