@@ -7,9 +7,18 @@
       "name": "Aura Music",
       "bundleIdentifier": "europee.aura.horizon.ios",
       "developerName": "Horizon",
-      "localizedDescription": "Cerca musica, crea playlist e ascolta con la nuova home Aura.",
+      "localizedDescription": "Consigli musicali, Aura+ e Aura Exclusive, generi e nuove uscite. Cerca brani, album, artisti, video e playlist. Apri il player per testi, radio, coda e timer. Build di prova per iPhone.",
       "iconURL": "https://ryzn-eu.github.io/hubsoft-ios/assets/aura-71-icon.png",
       "versions": [
+        {
+          "version": "8.2.6",
+          "buildVersion": "75",
+          "date": "2026-12-18T01:06:27Z",
+          "downloadURL": "https://github.com/ryzn-eu/hubsoft-ios/releases/download/auramusic-8.2.6-75/AuraMusic-8.2.6-75-test.ipa",
+          "size": 273343527,
+          "minOSVersion": "16.0",
+          "sha256": "bded306eade5af2d879d5c7a9bda8f65485ce67f368c3d901bd14c6ac2daf283"
+        },
         {
           "version": "8.2.6",
           "buildVersion": "73",
