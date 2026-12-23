@@ -11,6 +11,15 @@
       "iconURL": "https://ryzn-eu.github.io/hubsoft-ios/assets/aura-71-icon.png",
       "versions": [
         {
+          "version": "8.2.7",
+          "buildVersion": "79",
+          "date": "2026-12-23T23:01:45Z",
+          "downloadURL": "https://github.com/ryzn-eu/hubsoft-ios/releases/download/auramusic-8.2.7-79/AuraMusic-8.2.7-79-test.ipa",
+          "size": 273435225,
+          "minOSVersion": "16.0",
+          "sha256": "bf1535017fe650a07ee2976236720f3573662535eb47dc039f78afd2ba629782"
+        },
+        {
           "version": "8.2.6",
           "buildVersion": "75",
           "date": "2026-12-18T01:06:27Z",

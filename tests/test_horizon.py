@@ -48,7 +48,7 @@ class GuideTests(unittest.TestCase):
             self.assertTrue(dispatch(action)['ok'])
         self.assertEqual(opened, ['settings-navigation://com.apple.Settings.PrivacyAndSecurity/DEVELOPER_MODE',
                                   'settings-navigation://com.apple.Settings.General/ManagedConfigurationList',
-                                  'hubsoftengine://dashboard'])
+                                  'hubsoftengine://aura'])
 
     def test_unsupported_settings_link(self):
         opened = []

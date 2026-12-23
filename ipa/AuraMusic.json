@@ -1,16 +1,16 @@
 {
   "name": "Aura Music",
   "bundleIdentifier": "europee.aura.horizon.ios",
-  "build": "75",
+  "build": "79",
   "minimumOSVersion": "16.0",
   "signed": false,
-  "sha256": "bded306eade5af2d879d5c7a9bda8f65485ce67f368c3d901bd14c6ac2daf283",
+  "sha256": "bf1535017fe650a07ee2976236720f3573662535eb47dc039f78afd2ba629782",
   "distributions": {
     "iOS": {
       "mode": "file",
-      "version": "8.2.6",
-      "size": "273.3 MB",
-      "url": "https://github.com/ryzn-eu/hubsoft-ios/releases/download/auramusic-8.2.6-75/AuraMusic-8.2.6-75-test.ipa"
+      "version": "8.2.7",
+      "size": "273.4 MB",
+      "url": "https://github.com/ryzn-eu/hubsoft-ios/releases/download/auramusic-8.2.7-79/AuraMusic-8.2.7-79-test.ipa"
     }
   }
 }
