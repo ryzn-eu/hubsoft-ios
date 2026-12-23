@@ -1,0 +1,27 @@
+name: HubSoft Aura Music 79
+on:
+  push:
+    branches: [ios-79]
+    paths: ['release79/**', '.github/workflows/release79.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - working-directory: release79
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xdelta3
+          gh release download auramusic-8.2.6-75 -p '*.ipa' -O old.ipa
+          echo 'bded306eade5af2d879d5c7a9bda8f65485ce67f368c3d901bd14c6ac2daf283  old.ipa' | sha256sum -c
+          ipa=AuraMusic-8.2.7-79-test.ipa
+          xdelta3 -d -B 350000000 -s old.ipa ios79.delta "$ipa"
+          sha256sum -c *.sha256
+          unzip -tq "$ipa"
+          gh release create auramusic-8.2.7-79 --prerelease --target "$GITHUB_SHA" --title "Aura Music 8.2.7 · Build 79" --notes "Prova per iOS 16 o successivo. IPA da firmare. Controllo aggiornamenti HubSoft e statistiche facoltative in Sincronizza → Aura Artist. Diretta in attesa di configurazione. Il test di riproduzione YouTube Music richiede accesso. Usare Apri su YouTube se il servizio lo richiede." "$ipa" *.sha256
