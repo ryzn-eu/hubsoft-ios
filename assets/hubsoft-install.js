@@ -3,7 +3,7 @@
   if (!flow) return;
 
   const bootstrap = 'https://ryzn-eu.github.io/hubsoft-ios/assets/hubsoft-start.py';
-  const sha256 = '342ab303a6c161a353543b88073cd46f299a8fddc4c6800f4a494677fc3961d2';
+  const sha256 = 'afb19e9a9dc6c38d6ebae8e6d4bb478252bf67cc15894d19f65eb9bdb46956dd';
   const localDirectory = '"$HOME/Documents/.hubsoft"';
   const localScript = '"$HOME/Documents/.hubsoft/bootstrap.py"';
   const pendingScript = '"$HOME/Documents/.hubsoft/bootstrap.next.py"';
