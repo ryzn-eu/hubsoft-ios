@@ -9,10 +9,12 @@ permissions:
   pages: write
 concurrency:
   group: aura-engine-88
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
-  release:
-    runs-on: macos-15
+  access:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - name: Check private-source connection
@@ -27,6 +29,13 @@ jobs:
             exit 1
           fi
           [[ "$SOURCE_REF" =~ ^[0-9a-f]{40}$ ]]
+          GH_TOKEN="$SOURCE_TOKEN" gh api "repos/$SOURCE_REPO/commits/$SOURCE_REF" --silent 2>/dev/null || { echo "::error::Private source revision unavailable"; exit 1; }
+          GH_TOKEN="$SOURCE_TOKEN" gh api "repos/$SOURCE_REPO/releases/tags/sorgenti-v1" --silent 2>/dev/null || { echo "::error::Source archive unavailable"; exit 1; }
+  release:
+    needs: access
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
       - uses: actions/checkout@v4
         with:
           repository: ${{ secrets.AURA_SOURCE_REPO }}
