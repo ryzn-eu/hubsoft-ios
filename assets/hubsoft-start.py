@@ -14,9 +14,9 @@ RUNTIME = (
     "639de7df5e3c0e98b9e3c9d96edfeaeff3c06448500d8e5ee359e6d639c748ff",
 )
 AURA = (
-    "https://github.com/ryzn-eu/hubsoft-ios/releases/download/auramusic-8.2.9-84/AuraMusic-8.2.9-84-test.ipa",
-    273449539,
-    "d629c993fafba2a2f7c6943af73328f12106251d2a73896e2fbf40501fa5df5f",
+    "https://github.com/ryzn-eu/hubsoft-ios/releases/download/auramusic-8.3.0-85/AuraMusic-8.3.0-85-test.ipa",
+    273458391,
+    "9fdb89fbcca47f9c0f2183c96dd8148367f6cc40ac983837bad6c44c67d44bc6",
 )
 AURA_ID = "europee.aura.horizon.ios"
 BLOCK = 1024 * 1024
@@ -104,7 +104,7 @@ def run(action, folder):
     if running is not None and running.answers():
         return main.main([])
 
-    ipa = obtain(folder / "AuraMusic-8.2.9-84.ipa", AURA)
+    ipa = obtain(folder / "AuraMusic-8.3.0-85.ipa", AURA)
     prepared = None
     app_class = upstream.App
     first_start = main.first_start
