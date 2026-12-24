@@ -1,0 +1,134 @@
+name: Aura Music 8.3.3 – Horizon Engine release
+on:
+  push:
+    branches: [release-8.3.3-engine]
+    paths: ['.github/workflows/auramusic-88-engine.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: aura-engine-88
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Check private-source connection
+        env:
+          SOURCE_REPO: ${{ secrets.AURA_SOURCE_REPO }}
+          SOURCE_REF: ${{ secrets.AURA_SOURCE_REF }}
+          SOURCE_TOKEN: ${{ secrets.AURA_SOURCE_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$SOURCE_REPO" || -z "$SOURCE_REF" || -z "$SOURCE_TOKEN" ]]; then
+            echo "::error::Configure AURA_SOURCE_REPO, AURA_SOURCE_REF and AURA_SOURCE_READ_TOKEN in repository Actions Secrets, then rerun."
+            exit 1
+          fi
+          [[ "$SOURCE_REF" =~ ^[0-9a-f]{40}$ ]]
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ secrets.AURA_SOURCE_REPO }}
+          ref: ${{ secrets.AURA_SOURCE_REF }}
+          token: ${{ secrets.AURA_SOURCE_READ_TOKEN }}
+          persist-credentials: false
+          path: private-source
+      - name: Test and compile Release for the existing Engine
+        working-directory: private-source
+        env:
+          SOURCE_REPO: ${{ secrets.AURA_SOURCE_REPO }}
+          GH_TOKEN: ${{ secrets.AURA_SOURCE_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if ! bash qa/horizon-engine-release88.sh "$RUNNER_TEMP/engine-delivery" > "$RUNNER_TEMP/private-build.log" 2>&1; then
+            echo "::error::Private source build or tests failed; no IPA was published."
+            exit 1
+          fi
+          echo "Swift, simulator, navigation and device package checks passed."
+      - name: Remove private build workspace
+        if: always()
+        run: |
+          rm -rf "$GITHUB_WORKSPACE/private-source"
+          rm -f "$RUNNER_TEMP/private-build.log"
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: store
+      - name: Publish only final IPA to the Store and synchronize catalog
+        working-directory: store
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=auramusic-8.3.3-88
+          filename=AuraMusic-8.3.3-88.ipa
+          hashfile=AuraMusic-8.3.3-88.sha256
+          delivery="$RUNNER_TEMP/engine-delivery"
+          (cd "$delivery" && shasum -a 256 -c "$hashfile" && unzip -tq "$filename")
+          export RELEASE_FILE="$delivery/$filename"
+          export RELEASE_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$filename"
+          python3 - <<'PY'
+          import json,os,hashlib
+          p=json.load(open('ipa/AuraMusic.json'))
+          assert p['bundleIdentifier']=='europee.aura.horizon.ios'
+          assert int(p['build']) <= 88
+          s=json.load(open('source.json'))
+          a=next(x for x in s['apps'] if x['bundleIdentifier']==p['bundleIdentifier'])
+          assert all(int(x['buildVersion']) <= 88 for x in a['versions'])
+          # Never replace an already-catalogued build with a different binary.
+          h=hashlib.sha256()
+          with open(os.environ['RELEASE_FILE'],'rb') as f:
+              for b in iter(lambda:f.read(1048576),b''): h.update(b)
+          if int(p['build'])==88: assert p['sha256']==h.hexdigest()
+          for v in a['versions']:
+              if int(v['buildVersion'])==88: assert v['sha256']==h.hexdigest()
+          PY
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --target "$GITHUB_SHA" --draft --title 'Aura Music 8.3.3 (88) – Horizon Engine' --notes 'Diretta BEAM integrata, sorgente remota e PiP esplicito. IPA Release destinata al sistema di firma e installazione Horizon Engine esistente.' "$delivery/$filename" "$delivery/$hashfile"
+          fi
+          check="$(mktemp -d)"
+          gh release download "$tag" -p "$filename" -D "$check"
+          cmp "$delivery/$filename" "$check/$filename"
+          gh release edit "$tag" --draft=false --latest=false
+          curl -fLsS --retry 5 --retry-all-errors "$RELEASE_URL" -o "$check/public.ipa"
+          cmp "$delivery/$filename" "$check/public.ipa"
+          rm -rf "$check"
+          python3 - <<'PY'
+          import json,os,hashlib,datetime
+          path='ipa/AuraMusic.json'
+          p=json.load(open(path))
+          f=os.environ['RELEASE_FILE']
+          n=os.path.getsize(f)
+          h=hashlib.sha256()
+          with open(f,'rb') as r:
+              for b in iter(lambda:r.read(1048576),b''): h.update(b)
+          h=h.hexdigest()
+          u=os.environ['RELEASE_URL']
+          p.update(build='88',signed=False,sha256=h)
+          p['distributions']['iOS'].update(version='8.3.3',size=f'{n/1000000:.1f} MB',url=u)
+          with open(path,'w') as w: json.dump(p,w,indent=2,ensure_ascii=False); w.write('\n')
+          path='source.json'
+          s=json.load(open(path))
+          a=next(x for x in s['apps'] if x['bundleIdentifier']==p['bundleIdentifier'])
+          a['localizedDescription']='Diretta BEAM integrata in Quick, espansione e Picture in Picture su richiesta. Installazione e aggiornamento tramite Horizon Engine.'
+          if not any(int(v['buildVersion'])==88 for v in a['versions']):
+              a['versions'].insert(0,dict(version='8.3.3',buildVersion='88',date=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds').replace('+00:00','Z'),downloadURL=u,size=n,minOSVersion=p['minimumOSVersion'],sha256=h))
+          with open(path,'w') as w: json.dump(s,w,indent=2,ensure_ascii=False); w.write('\n')
+          PY
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add ipa/AuraMusic.json source.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Horizon Engine: publish validated Aura Music 8.3.3 build 88'
+            git push origin HEAD:main
+          fi
+          if ! gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"; then
+            echo "::warning::Release and catalogs published. Verify GitHub Pages refresh manually."
+          fi
+      - name: Remove local delivery and build data
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/engine-delivery" "$GITHUB_WORKSPACE/private-source"
+          rm -f "$RUNNER_TEMP/private-build.log"
