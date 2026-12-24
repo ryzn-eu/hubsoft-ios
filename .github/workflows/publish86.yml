@@ -1,0 +1,28 @@
+name: Verify and mirror Aura Music 86 for Horizon Engine
+on:
+  push:
+    branches: [release-8.3.1-86]
+    paths: ['.github/workflows/publish86.yml']
+permissions:
+  contents: write
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /ios.zst
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ipa=AuraMusic-8.3.1-86-test.ipa
+          gh release download 8.3.0 -R ryzn-eu/AuraEU -p 'AuraMusic-8.3.0-85-test.ipa' -O base.ipa
+          echo "9fdb89fbcca47f9c0f2183c96dd8148367f6cc40ac983837bad6c44c67d44bc6  base.ipa" | sha256sum -c -
+          zstd -d --long=30 --patch-from=base.ipa ios.zst -o "$ipa"
+          echo "caec3a861e904371feea8a93178dc20702fa897907a7e4b0ef21a11376a97b06  $ipa" > AuraMusic-8.3.1-86-test.sha256
+          sha256sum -c AuraMusic-8.3.1-86-test.sha256
+          unzip -tq "$ipa"
+          gh release create auramusic-8.3.1-86 -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --title "Aura Music 8.3.1 · Build 86" --notes "Diretta integrata in Quick con Picture in Picture. Horizon Engine gestisce l’installazione e la firma sul dispositivo." "$ipa" AuraMusic-8.3.1-86-test.sha256
